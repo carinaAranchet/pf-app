@@ -1,22 +1,82 @@
 <script setup lang="ts">
-import { LogOut, Monitor, Moon, Sun } from 'lucide-vue-next'
-import { ref } from 'vue'
+import { EQUIPMENT_LABELS, TRAINING_GOAL_LABELS } from '@pf/shared'
+import {
+  ChevronRight,
+  Dumbbell,
+  HeartPulse,
+  LogOut,
+  Monitor,
+  Moon,
+  Sun,
+  Target,
+  UserRound,
+} from 'lucide-vue-next'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useTheme, type Theme } from '@/composables/useTheme'
 import { useAuthStore } from '@/stores/auth'
+import { useProfileStore } from '@/stores/profile'
 
 const auth = useAuthStore()
+const profileStore = useProfileStore()
 const router = useRouter()
 const { theme } = useTheme()
 const signingOut = ref(false)
+
+onMounted(() => profileStore.load().catch(() => {}))
 
 const themes: { value: Theme; label: string; icon: typeof Sun }[] = [
   { value: 'system', label: 'Sistema', icon: Monitor },
   { value: 'light', label: 'Claro', icon: Sun },
   { value: 'dark', label: 'Oscuro', icon: Moon },
 ]
+
+const sections = computed(() => {
+  const p = profileStore.profile
+  const eq = profileStore.equipment
+  const r = profileStore.restrictions
+  const training = [
+    p?.trainingGoal ? TRAINING_GOAL_LABELS[p.trainingGoal].label : null,
+    p?.daysPerWeek ? `${p.daysPerWeek} días/sem.` : null,
+    p?.sessionMinutes ? `${p.sessionMinutes} min` : null,
+  ].filter(Boolean)
+  return [
+    {
+      to: '/perfil/datos',
+      icon: UserRound,
+      label: 'Datos personales',
+      summary: p?.displayName ?? 'Nombre, edad, altura y peso',
+    },
+    {
+      to: '/perfil/entrenamiento',
+      icon: Target,
+      label: 'Objetivo y disponibilidad',
+      summary: training.length ? training.join(' · ') : 'Sin completar',
+    },
+    {
+      to: '/perfil/equipamiento',
+      icon: Dumbbell,
+      label: 'Equipamiento',
+      summary: eq.length
+        ? eq.length <= 2
+          ? eq.map((e) => EQUIPMENT_LABELS[e]).join(', ')
+          : `${eq.length} elementos`
+        : 'Sin equipamiento',
+    },
+    {
+      to: '/perfil/salud',
+      icon: HeartPulse,
+      label: 'Lesiones y restricciones',
+      summary: !profileStore.hasHealthConsent
+        ? 'Sin configurar'
+        : r.length
+          ? `${r.length} ${r.length === 1 ? 'restricción' : 'restricciones'}`
+          : 'Ninguna',
+    },
+  ]
+})
 
 async function signOut() {
   signingOut.value = true
@@ -27,6 +87,30 @@ async function signOut() {
 
 <template>
   <PageHeader title="Perfil" :subtitle="auth.user?.email ?? ''" />
+
+  <nav aria-label="Secciones del perfil" class="mx-5 mb-6">
+    <ul
+      class="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white shadow-sm dark:divide-stone-800 dark:bg-stone-900"
+    >
+      <li v-for="s in sections" :key="s.to">
+        <RouterLink
+          :to="s.to"
+          class="flex min-h-16 items-center gap-4 px-4 py-3 hover:bg-stone-50 dark:hover:bg-stone-800"
+        >
+          <component
+            :is="s.icon"
+            class="size-6 shrink-0 text-brand-600 dark:text-brand-400"
+            aria-hidden="true"
+          />
+          <span class="flex-1">
+            <span class="block font-medium">{{ s.label }}</span>
+            <span class="block text-sm text-stone-500 dark:text-stone-400">{{ s.summary }}</span>
+          </span>
+          <ChevronRight class="size-5 text-stone-400" aria-hidden="true" />
+        </RouterLink>
+      </li>
+    </ul>
+  </nav>
 
   <section class="mx-5 mb-6 rounded-2xl bg-white p-5 shadow-sm dark:bg-stone-900">
     <h2 id="theme-label" class="mb-3 font-semibold">Apariencia</h2>

@@ -65,6 +65,23 @@ export const RESTRICTION_TYPE_LABELS: Record<RestrictionType, string> = {
   evitar_carga: 'Evitar carga en la zona',
 }
 
+export type RestrictionSeverity = z.infer<typeof restrictionSeveritySchema>
+export type RestrictionSource = z.infer<typeof restrictionSourceSchema>
+
+export const RESTRICTION_SEVERITY_LABELS: Record<
+  RestrictionSeverity,
+  { label: string; hint: string }
+> = {
+  leve: { label: 'Leve', hint: 'Molestia ocasional' },
+  moderada: { label: 'Moderada', hint: 'Tengo que cuidarla' },
+  estricta: { label: 'Estricta', hint: 'Indicación de no hacerlo' },
+}
+
+export const RESTRICTION_SOURCE_LABELS: Record<RestrictionSource, string> = {
+  profesional: 'Me lo indicó un profesional',
+  autodeclarada: 'Lo sé por experiencia propia',
+}
+
 export interface RestrictionTag {
   bodyZone: BodyZone
   type: RestrictionType

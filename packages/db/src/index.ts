@@ -3,7 +3,18 @@ import postgres from 'postgres'
 import * as schema from './schema'
 
 export * as schema from './schema'
-export { profiles, type ProfileRow } from './schema'
+export {
+  exerciseAlternatives,
+  exerciseContraindications,
+  exercises,
+  profiles,
+  userEquipment,
+  userFavoriteExercises,
+  userRestrictions,
+  type ExerciseRow,
+  type ProfileRow,
+  type RestrictionRow,
+} from './schema'
 
 /**
  * Crea un cliente por request. En Workers no se reutilizan conexiones entre requests,

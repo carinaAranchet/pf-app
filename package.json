@@ -17,7 +17,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:generate": "pnpm --filter @pf/db generate",
-    "db:migrate": "pnpm --filter @pf/db migrate"
+    "db:migrate": "pnpm --filter @pf/db migrate",
+    "db:seed": "pnpm --filter @pf/db seed"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -20,4 +20,21 @@ describe('BottomNav', () => {
     expect(links.map((l) => l.text())).toEqual(['Inicio', 'Entrenar', 'IA', 'Progreso', 'Perfil'])
     expect(wrapper.find('a[aria-current="page"]').text()).toBe('Entrenar')
   })
+
+  it('marca la sección también en sus subpantallas', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: ['/', '/entrenar', '/ejercicios/:slug', '/perfil', '/perfil/salud'].map((path) => ({
+        path,
+        component: { template: '<div />' },
+      })),
+    })
+    router.push('/ejercicios/sentadilla')
+    await router.isReady()
+    const wrapper = mount(BottomNav, { global: { plugins: [router] } })
+    expect(wrapper.findAll('a[aria-current="page"]').map((l) => l.text())).toEqual(['Entrenar'])
+
+    await router.push('/perfil/salud')
+    expect(wrapper.findAll('a[aria-current="page"]').map((l) => l.text())).toEqual(['Perfil'])
+  })
 })

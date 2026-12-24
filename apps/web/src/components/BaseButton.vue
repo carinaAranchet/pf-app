@@ -7,8 +7,9 @@ withDefaults(
     loading?: boolean
     type?: 'button' | 'submit'
     block?: boolean
+    disabled?: boolean
   }>(),
-  { variant: 'primary', loading: false, type: 'button', block: false },
+  { variant: 'primary', loading: false, type: 'button', block: false, disabled: false },
 )
 
 const variants = {
@@ -23,7 +24,7 @@ const variants = {
 <template>
   <button
     :type="type"
-    :disabled="loading"
+    :disabled="loading || disabled"
     :aria-busy="loading"
     class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-70"
     :class="[variants[variant], block ? 'w-full' : '']"

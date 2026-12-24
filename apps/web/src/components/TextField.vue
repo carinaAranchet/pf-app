@@ -11,8 +11,21 @@ const props = withDefaults(
     error?: string
     required?: boolean
     minlength?: number
+    inputmode?: 'text' | 'numeric' | 'decimal'
+    suffix?: string
+    placeholder?: string
   }>(),
-  { type: 'text', autocomplete: 'off', hint: '', error: '', required: false, minlength: undefined },
+  {
+    type: 'text',
+    autocomplete: 'off',
+    hint: '',
+    error: '',
+    required: false,
+    minlength: undefined,
+    inputmode: 'text',
+    suffix: '',
+    placeholder: '',
+  },
 )
 
 const model = defineModel<string>({ required: true })
@@ -37,11 +50,19 @@ const describedBy = computed(() =>
         :autocomplete="autocomplete"
         :required="required"
         :minlength="minlength"
+        :inputmode="inputmode"
+        :placeholder="placeholder"
         :aria-invalid="!!error"
         :aria-describedby="describedBy"
         class="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base text-stone-900 placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none aria-[invalid=true]:border-red-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
-        :class="type === 'password' ? 'pr-12' : ''"
+        :class="type === 'password' || suffix ? 'pr-12' : ''"
       />
+      <span
+        v-if="suffix"
+        class="pointer-events-none absolute inset-y-0 right-0 flex w-12 items-center justify-center text-stone-500"
+        aria-hidden="true"
+        >{{ suffix }}</span
+      >
       <button
         v-if="type === 'password'"
         type="button"

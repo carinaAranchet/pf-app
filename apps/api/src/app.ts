@@ -6,6 +6,7 @@ import { secureHeaders } from 'hono/secure-headers'
 import type { AppEnv } from './env'
 import { requireAuth, type KeyResolver } from './middleware/auth'
 import { withDb } from './middleware/db'
+import { catalogRoutes } from './modules/catalog/routes'
 import { profileRoutes } from './modules/profile/routes'
 
 export interface AppOptions {
@@ -37,6 +38,7 @@ export function createApp(options: AppOptions = {}) {
   v1.use('*', requireAuth(options.resolveKey))
   v1.use('*', options.dbMiddleware ?? withDb)
   v1.route('/', profileRoutes)
+  v1.route('/', catalogRoutes)
   app.route('/v1', v1)
 
   app.notFound((c) => c.json({ error: 'No encontrado' }, 404))

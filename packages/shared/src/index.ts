@@ -1,2 +1,8 @@
+import { z } from 'zod'
+
+// Mensajes de validación en español para frontend y API.
+z.config(z.locales.es())
+
 export * from './restrictions'
+export * from './catalog'
 export * from './profile'

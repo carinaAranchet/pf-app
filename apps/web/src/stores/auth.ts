@@ -2,6 +2,8 @@ import type { Session } from '@supabase/supabase-js'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { supabase } from '@/lib/supabase'
+import { useCatalogStore } from './catalog'
+import { useProfileStore } from './profile'
 
 export const useAuthStore = defineStore('auth', () => {
   const session = ref<Session | null>(null)
@@ -29,6 +31,8 @@ export const useAuthStore = defineStore('auth', () => {
   async function signOut() {
     await supabase.auth.signOut()
     session.value = null
+    useProfileStore().reset()
+    useCatalogStore().clear()
   }
 
   return { session, user, ready, recovering, isAuthenticated, init, signOut }

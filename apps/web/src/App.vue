@@ -6,7 +6,10 @@ import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
 const auth = useAuthStore()
-const showNav = computed(() => auth.isAuthenticated && !route.meta.guestOnly && !route.meta.public)
+const showNav = computed(
+  () =>
+    auth.isAuthenticated && !route.meta.guestOnly && !route.meta.public && !route.meta.fullscreen,
+)
 </script>
 
 <template>

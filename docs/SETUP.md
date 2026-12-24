@@ -1,4 +1,4 @@
-# Puesta en marcha (Fase 1)
+# Puesta en marcha
 
 Pasos únicos para crear las cuentas y conectar todo. Se hacen una sola vez.
 
@@ -27,8 +27,9 @@ pnpm install
    ```bash
    cp packages/db/.env.example packages/db/.env   # completar con el Session pooler
    pnpm db:migrate
+   pnpm db:seed
    ```
-   Esto crea `profiles`, activa RLS, crea la FK a `auth.users` y agrega el trigger que crea el perfil al registrarse.
+   `db:migrate` crea las tablas (perfil, equipamiento, restricciones y catálogo), activa RLS en todas, crea la FK a `auth.users` y agrega el trigger que crea el perfil al registrarse. `db:seed` carga o actualiza el catálogo de ejercicios de `packages/db/seed/exercises.ts`. Se puede correr las veces que haga falta: actualiza cada ejercicio por su `slug`.
 
 ## 2. Cloudflare (API, web, multimedia, backups)
 
@@ -62,6 +63,7 @@ Comandos útiles:
 | `pnpm test`                 | Vitest en todos los paquetes                                 |
 | `pnpm db:generate`          | Genera una migración a partir de `packages/db/src/schema.ts` |
 | `pnpm db:migrate`           | Aplica las migraciones pendientes                            |
+| `pnpm db:seed`              | Carga o actualiza el catálogo de ejercicios (idempotente)    |
 
 ## 4. GitHub (CI/CD y backups)
 
@@ -84,7 +86,8 @@ En _Settings → Secrets and variables → Actions_ del repositorio:
 | `SUPABASE_URL`             | `https://<proyecto>.supabase.co`                                                          |
 | `SUPABASE_PUBLISHABLE_KEY` | La _publishable key_ de Supabase                                                          |
 | `API_URL`                  | `https://pf-api.<subdominio>.workers.dev`                                                 |
-| `ALLOWED_ORIGINS`          | `https://pf-app.pages.dev`                                                                |
+| `ALLOWED_ORIGINS`          | La URL de Pages, por ejemplo `https://pf-app-xxx.pages.dev`                               |
+| `MEDIA_BASE_URL`           | Opcional. URL pública del bucket R2 con los videos de ejercicios                          |
 | `PAGES_PROJECT`            | `pf-app`                                                                                  |
 | `R2_BACKUP_BUCKET`         | `pf-backups`                                                                              |
 | `PG_MAJOR`                 | Versión de Postgres del proyecto (se ve en _Settings → Infrastructure_), por ejemplo `17` |

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useProfileStore } from '@/stores/profile'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -7,6 +8,8 @@ declare module 'vue-router' {
     guestOnly?: boolean
     /** Accesible con o sin sesión. */
     public?: boolean
+    /** Pantalla completa, sin barra inferior (por ejemplo, el onboarding). */
+    fullscreen?: boolean
     title?: string
   }
 }
@@ -19,10 +22,28 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Inicio' },
   },
   {
+    path: '/bienvenida',
+    name: 'onboarding',
+    component: () => import('@/views/OnboardingView.vue'),
+    meta: { title: 'Bienvenida', fullscreen: true },
+  },
+  {
     path: '/entrenar',
     name: 'train',
     component: () => import('@/views/TrainView.vue'),
     meta: { title: 'Entrenar' },
+  },
+  {
+    path: '/ejercicios',
+    name: 'exercises',
+    component: () => import('@/views/ExercisesView.vue'),
+    meta: { title: 'Ejercicios' },
+  },
+  {
+    path: '/ejercicios/:slug',
+    name: 'exercise',
+    component: () => import('@/views/ExerciseDetailView.vue'),
+    meta: { title: 'Ejercicio' },
   },
   {
     path: '/asistente',
@@ -41,6 +62,30 @@ const routes: RouteRecordRaw[] = [
     name: 'profile',
     component: () => import('@/views/ProfileView.vue'),
     meta: { title: 'Perfil' },
+  },
+  {
+    path: '/perfil/datos',
+    name: 'profile-data',
+    component: () => import('@/views/profile/ProfileDataView.vue'),
+    meta: { title: 'Datos personales' },
+  },
+  {
+    path: '/perfil/entrenamiento',
+    name: 'profile-training',
+    component: () => import('@/views/profile/ProfileTrainingView.vue'),
+    meta: { title: 'Objetivo y disponibilidad' },
+  },
+  {
+    path: '/perfil/equipamiento',
+    name: 'profile-equipment',
+    component: () => import('@/views/profile/ProfileEquipmentView.vue'),
+    meta: { title: 'Equipamiento' },
+  },
+  {
+    path: '/perfil/salud',
+    name: 'profile-health',
+    component: () => import('@/views/profile/ProfileHealthView.vue'),
+    meta: { title: 'Lesiones y restricciones' },
   },
   {
     path: '/ingresar',
@@ -72,7 +117,7 @@ const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
 })
 
 router.beforeEach(async (to) => {
@@ -84,6 +129,17 @@ router.beforeEach(async (to) => {
   if (to.meta.guestOnly) return auth.isAuthenticated ? { name: 'home' } : true
   if (!auth.isAuthenticated)
     return { name: 'login', query: to.fullPath !== '/' ? { r: to.fullPath } : {} }
+
+  // La primera vez, mostrar el onboarding. Si la API no responde, no bloquear la navegación.
+  if (to.name !== 'onboarding') {
+    const profile = useProfileStore()
+    try {
+      await profile.load()
+      if (profile.needsOnboarding) return { name: 'onboarding' }
+    } catch {
+      // sin conexión: seguir
+    }
+  }
   return true
 })
 

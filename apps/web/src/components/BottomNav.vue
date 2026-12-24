@@ -1,13 +1,22 @@
 <script setup lang="ts">
 import { ChartLine, Dumbbell, House, Sparkles, UserRound } from 'lucide-vue-next'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
 
 const items = [
-  { to: '/', label: 'Inicio', icon: House },
-  { to: '/entrenar', label: 'Entrenar', icon: Dumbbell },
-  { to: '/asistente', label: 'IA', icon: Sparkles },
-  { to: '/progreso', label: 'Progreso', icon: ChartLine },
-  { to: '/perfil', label: 'Perfil', icon: UserRound },
+  { to: '/', label: 'Inicio', icon: House, match: [] as string[] },
+  { to: '/entrenar', label: 'Entrenar', icon: Dumbbell, match: ['/entrenar', '/ejercicios'] },
+  { to: '/asistente', label: 'IA', icon: Sparkles, match: ['/asistente'] },
+  { to: '/progreso', label: 'Progreso', icon: ChartLine, match: ['/progreso'] },
+  { to: '/perfil', label: 'Perfil', icon: UserRound, match: ['/perfil'] },
 ]
+
+/** Una sección queda activa también en sus subpantallas (por ejemplo, /ejercicios/... → Entrenar). */
+function isActive(item: (typeof items)[number]) {
+  if (item.to === '/') return route.path === '/'
+  return item.match.some((p) => route.path === p || route.path.startsWith(`${p}/`))
+}
 </script>
 
 <template>
@@ -19,8 +28,15 @@ const items = [
       <li v-for="item in items" :key="item.to">
         <RouterLink
           :to="item.to"
-          class="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-stone-500 transition-colors dark:text-stone-400"
-          exact-active-class="!text-brand-600 dark:!text-brand-400"
+          :aria-current="isActive(item) ? 'page' : undefined"
+          class="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors"
+          :class="
+            isActive(item)
+              ? 'text-brand-600 dark:text-brand-400'
+              : 'text-stone-500 dark:text-stone-400'
+          "
+          active-class=""
+          exact-active-class=""
         >
           <component :is="item.icon" class="size-6" aria-hidden="true" />
           <span>{{ item.label }}</span>
