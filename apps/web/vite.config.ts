@@ -1,0 +1,36 @@
+import tailwindcss from '@tailwindcss/vite'
+import vue from '@vitejs/plugin-vue'
+import { fileURLToPath, URL } from 'node:url'
+import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      // Genera los íconos PNG a partir de public/logo.svg (ver pwa-assets.config.ts).
+      pwaAssets: { config: true, overrideManifestIcons: true },
+      manifest: {
+        name: 'PF — Entrenamiento personalizado',
+        short_name: 'PF',
+        description: 'Planificá, registrá y seguí tus entrenamientos.',
+        lang: 'es-AR',
+        theme_color: '#0b7a5f',
+        background_color: '#0f1513',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: '/',
+      },
+      workbox: {
+        navigateFallback: '/index.html',
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+      },
+      devOptions: { enabled: false },
+    }),
+  ],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+})

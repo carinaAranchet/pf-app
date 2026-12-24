@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+dist
+dev-dist
+coverage
+.wrangler
+packages/db/drizzle/meta
+*.pdf

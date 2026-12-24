@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pf-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "triggers": {
+    // 06:00 UTC: mantenimiento diario (mantiene activo Supabase, limpieza).
+    "crons": ["0 6 * * *"],
+  },
+  "vars": {
+    // Completar con la URL del proyecto Supabase (Settings → API).
+    "SUPABASE_URL": "https://TU-PROYECTO.supabase.co",
+    // Orígenes permitidos para CORS, separados por coma.
+    "ALLOWED_ORIGINS": "http://localhost:5173,https://pf-app.pages.dev",
+  },
+  // Secretos (no van acá): DATABASE_URL → `wrangler secret put DATABASE_URL`
+  // En local se leen de .dev.vars
+}

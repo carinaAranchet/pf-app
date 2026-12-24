@@ -1,0 +1,50 @@
+import type { HealthResponse } from '@pf/shared'
+import { Hono, type MiddlewareHandler } from 'hono'
+import { cors } from 'hono/cors'
+import { HTTPException } from 'hono/http-exception'
+import { secureHeaders } from 'hono/secure-headers'
+import type { AppEnv } from './env'
+import { requireAuth, type KeyResolver } from './middleware/auth'
+import { withDb } from './middleware/db'
+import { profileRoutes } from './modules/profile/routes'
+
+export interface AppOptions {
+  /** Permite inyectar otra forma de verificar tokens (tests). */
+  resolveKey?: KeyResolver
+  /** Permite reemplazar la conexión a la base (tests). */
+  dbMiddleware?: MiddlewareHandler<AppEnv>
+}
+
+export function createApp(options: AppOptions = {}) {
+  const app = new Hono<AppEnv>()
+
+  app.use('*', secureHeaders())
+  app.use('*', async (c, next) => {
+    const allowed = c.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
+    return cors({
+      origin: (origin) => (allowed.includes(origin) ? origin : null),
+      allowHeaders: ['Authorization', 'Content-Type'],
+      allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      maxAge: 86400,
+    })(c, next)
+  })
+
+  app.get('/health', (c) =>
+    c.json<HealthResponse>({ status: 'ok', time: new Date().toISOString() }),
+  )
+
+  const v1 = new Hono<AppEnv>()
+  v1.use('*', requireAuth(options.resolveKey))
+  v1.use('*', options.dbMiddleware ?? withDb)
+  v1.route('/', profileRoutes)
+  app.route('/v1', v1)
+
+  app.notFound((c) => c.json({ error: 'No encontrado' }, 404))
+  app.onError((err, c) => {
+    if (err instanceof HTTPException) return c.json({ error: err.message }, err.status)
+    console.error(err)
+    return c.json({ error: 'Error interno' }, 500)
+  })
+
+  return app
+}

@@ -1,0 +1,103 @@
+# Puesta en marcha (Fase 1)
+
+Pasos únicos para crear las cuentas y conectar todo. Se hacen una sola vez.
+
+## 0. Requisitos locales
+
+- **Node.js 24 LTS** (mínimo 22.22). Wrangler y jsdom no funcionan con versiones anteriores. Verificar con `node -v`.
+- pnpm 10 (`corepack enable` lo activa a partir de `packageManager` en `package.json`).
+
+```bash
+pnpm install
+```
+
+## 1. Supabase (base de datos y auth)
+
+1. Crear un proyecto en [supabase.com](https://supabase.com) (plan Free). Conviene elegir la región más cercana a los usuarios (por ejemplo, São Paulo).
+2. **Claves de firma JWT:** en _Project Settings → JWT Keys_, confirmar que la clave activa sea asimétrica (ECC P-256 o RSA). Si el proyecto usa la clave "Legacy HS256", migrar a las nuevas _JWT Signing Keys_. La API valida los tokens con el JWKS público (`/auth/v1/.well-known/jwks.json`) y no usa ningún secreto compartido.
+3. **Cadenas de conexión** (botón _Connect_):
+   - _Transaction pooler_ (puerto **6543**) → la usa la API.
+   - _Session pooler_ (puerto **5432**) → la usan las migraciones y los backups.
+4. **Auth → URL Configuration:**
+   - _Site URL_: `https://<tu-proyecto>.pages.dev`
+   - _Redirect URLs_: `http://localhost:5173/**` y `https://<tu-proyecto>.pages.dev/**`
+5. **Auth → SMTP:** configurar un SMTP propio (Resend, Brevo o similar con plan gratis). El SMTP que trae Supabase sirve solo para pruebas y tiene límites muy bajos.
+6. **Auth → Emails:** traducir al español las plantillas de _Confirm signup_ y _Reset password_.
+7. Correr las migraciones:
+   ```bash
+   cp packages/db/.env.example packages/db/.env   # completar con el Session pooler
+   pnpm db:migrate
+   ```
+   Esto crea `profiles`, activa RLS, crea la FK a `auth.users` y agrega el trigger que crea el perfil al registrarse.
+
+## 2. Cloudflare (API, web, multimedia, backups)
+
+1. Crear una cuenta en [cloudflare.com](https://dash.cloudflare.com) (plan Free) y en la terminal correr `pnpm --filter @pf/api exec wrangler login`.
+2. **API (Worker):**
+   - En `apps/api/wrangler.jsonc`, completar `SUPABASE_URL` y `ALLOWED_ORIGINS`.
+   - Cargar el secreto con la URL del _Transaction pooler_:
+     ```bash
+     cd apps/api
+     pnpm exec wrangler secret put DATABASE_URL
+     ```
+   - Para desarrollo local: `cp .dev.vars.example .dev.vars` y completarlo.
+3. **Web (Pages):** crear el proyecto una vez con `pnpm exec wrangler pages project create pf-app --production-branch=main`.
+4. **R2:** crear dos buckets, `pf-media` (videos del catálogo, desde la Fase 2) y `pf-backups`. En _R2 → Manage API tokens_, crear un token con permiso _Object Read & Write_ limitado a `pf-backups`.
+   - En `pf-backups`, agregar una regla de ciclo de vida que borre los objetos de más de 30 días.
+5. **Token para CI:** en _My Profile → API Tokens_, crear uno con los permisos _Workers Scripts: Edit_ y _Cloudflare Pages: Edit_.
+
+## 3. Desarrollo local
+
+```bash
+cp apps/web/.env.example apps/web/.env.local   # completar
+pnpm dev            # web en :5173 y API en :8787
+```
+
+Comandos útiles:
+
+| Comando                     | Qué hace                                                     |
+| --------------------------- | ------------------------------------------------------------ |
+| `pnpm lint` / `pnpm format` | ESLint y Prettier                                            |
+| `pnpm typecheck`            | TypeScript en todo el monorepo                               |
+| `pnpm test`                 | Vitest en todos los paquetes                                 |
+| `pnpm db:generate`          | Genera una migración a partir de `packages/db/src/schema.ts` |
+| `pnpm db:migrate`           | Aplica las migraciones pendientes                            |
+
+## 4. GitHub (CI/CD y backups)
+
+En _Settings → Secrets and variables → Actions_ del repositorio:
+
+**Secrets**
+
+| Nombre                                      | Valor                                                                                                                |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`                      | El token de Cloudflare del paso 2.5                                                                                  |
+| `CLOUDFLARE_ACCOUNT_ID`                     | Lo muestra el panel de Cloudflare (barra lateral derecha en _Workers_)                                               |
+| `MIGRATIONS_DATABASE_URL`                   | La URL del Session pooler de Supabase                                                                                |
+| `BACKUP_PASSPHRASE`                         | Una frase larga y aleatoria. **Guardarla en un gestor de contraseñas**: sin ella no se pueden restaurar los backups. |
+| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | Del token de R2 del paso 2.4                                                                                         |
+
+**Variables**
+
+| Nombre                     | Valor                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`             | `https://<proyecto>.supabase.co`                                                          |
+| `SUPABASE_PUBLISHABLE_KEY` | La _publishable key_ de Supabase                                                          |
+| `API_URL`                  | `https://pf-api.<subdominio>.workers.dev`                                                 |
+| `ALLOWED_ORIGINS`          | `https://pf-app.pages.dev`                                                                |
+| `PAGES_PROJECT`            | `pf-app`                                                                                  |
+| `R2_BACKUP_BUCKET`         | `pf-backups`                                                                              |
+| `PG_MAJOR`                 | Versión de Postgres del proyecto (se ve en _Settings → Infrastructure_), por ejemplo `17` |
+| `DEPLOY_ENABLED`           | `true`, cuando todo lo anterior esté cargado                                              |
+| `BACKUP_ENABLED`           | `true`, para activar el backup nocturno                                                   |
+
+Con eso, cada push a `main` corre los checks, migra la base y despliega la API y la web. El backup se ejecuta todas las noches, y también se puede correr a mano desde _Actions → Backup nocturno → Run workflow_.
+
+### Restaurar un backup
+
+```bash
+aws s3 cp s3://pf-backups/db/AAAA-MM-DD.dump.gpg . --endpoint-url https://<account_id>.r2.cloudflarestorage.com
+gpg --decrypt AAAA-MM-DD.dump.gpg > backup.dump
+pg_restore --list backup.dump              # ver el contenido
+pg_restore -d "<url>" --data-only --schema=public backup.dump
+```
