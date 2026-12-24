@@ -102,7 +102,9 @@ Valores relevados en diciembre de 2026. **Verificar en las páginas oficiales an
 
 Cada fase termina **desplegada** y usable en el celular.
 
-### Fase 1 — Esqueleto que camina (1–2 semanas)
+### Fase 1 — Esqueleto que camina (1–2 semanas) ✅
+
+> **Estado:** desplegada. Web en Cloudflare Pages, API en Workers y despliegue automático desde `main`. El backup nocturno está listo, pero se activa con la variable `BACKUP_ENABLED`.
 
 - Monorepo pnpm, ESLint, Prettier, Vitest, TypeScript estricto.
 - CI en GitHub Actions: lint y tests en cada PR, y despliegue desde `main` con `wrangler deploy` y Pages.
@@ -117,6 +119,23 @@ Cada fase termina **desplegada** y usable en el celular.
 - Catálogo con búsqueda y filtros, y ficha con video en loop desde R2 (RF-008 a RF-015).
 - Advertencia de incompatibilidad con las restricciones del usuario (RF-017).
 - Carga del catálogo: seeds desde JSON más el editor de tablas de Supabase como "admin" del MVP. Los videos se suben con un script a R2.
+
+> **Estado:** desplegada.
+>
+> - **Hecho:**
+>   - Onboarding en 4 pasos: objetivo, disponibilidad, equipamiento y lesiones.
+>   - Perfil con subpantallas.
+>   - Lesiones y restricciones con consentimiento explícito; si se revoca, se borran los datos de salud.
+>   - Catálogo con búsqueda, filtros y favoritos.
+>   - Ficha con aviso de incompatibilidad (RF-017) y alternativas compatibles primero.
+>   - Equipamiento del usuario.
+> - **Decisiones:**
+>   - El seed está en TypeScript (`packages/db/seed/exercises.ts`), no en JSON, para validarlo con los tipos y los tests.
+>   - Es idempotente por `slug` y corre en cada despliegue después de las migraciones.
+>   - La API calcula los conflictos en cada respuesta, a partir de las restricciones del usuario.
+> - **Pendiente:**
+>   - Grabar los videos y armar el script para subirlos a R2. Mientras no estén, la ficha muestra "Video próximamente". Se activan con la variable `MEDIA_BASE_URL`.
+>   - Que un profesional revise los textos y las contraindicaciones de los 36 ejercicios.
 
 ### Fase 3 — Rutinas (2 semanas)
 

@@ -15,8 +15,8 @@ Vue 3 + TypeScript + Tailwind (PWA) · Hono sobre Cloudflare Workers · Supabase
 ```
 apps/web        PWA (Vue)
 apps/api        API (Hono, Cloudflare Workers)
-packages/shared Esquemas Zod, tipos y taxonomía de restricciones
-packages/db     Esquema Drizzle y migraciones
+packages/shared Esquemas Zod, tipos, taxonomía de restricciones y del catálogo
+packages/db     Esquema Drizzle, migraciones y seed del catálogo de ejercicios
 ```
 
 ## Desarrollo
@@ -27,4 +27,16 @@ Requiere Node.js 24 y pnpm 10.
 pnpm install
 pnpm dev         # web :5173 · api :8787
 pnpm test
+pnpm db:migrate  # aplica migraciones (necesita packages/db/.env)
+pnpm db:seed     # carga o actualiza el catálogo de ejercicios
 ```
+
+## Estado
+
+| Fase                     | Estado                                                                   |
+| ------------------------ | ------------------------------------------------------------------------ |
+| 1 — Esqueleto que camina | ✅ Desplegada                                                            |
+| 2 — Perfil y catálogo    | ✅ Desplegada (faltan los videos y la revisión profesional del catálogo) |
+| 3 — Rutinas              | Pendiente                                                                |
+
+El detalle de cada fase está en el [plan de implementación](docs/PLAN_IMPLEMENTACION.md#4-fases-de-desarrollo).
