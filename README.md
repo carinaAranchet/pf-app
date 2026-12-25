@@ -39,6 +39,6 @@ pnpm db:seed     # carga o actualiza el catálogo de ejercicios
 | 2 — Perfil y catálogo    | ✅ Desplegada (faltan los videos y la revisión profesional del catálogo) |
 | 3 — Rutinas              | ✅ En `main` (falta la revisión profesional de las plantillas)           |
 | 4 — Sesión y offline     | ✅ En `main` (falta probar en celulares reales)                          |
-| 5 — Progreso y dashboard | Lista en la rama `fase-5`, sin desplegar                                 |
+| 5 — Progreso y dashboard | ✅ En `main`                                                             |
 
 El detalle de cada fase está en el [plan de implementación](docs/PLAN_IMPLEMENTACION.md#4-fases-de-desarrollo).

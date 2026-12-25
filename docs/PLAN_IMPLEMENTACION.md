@@ -193,7 +193,7 @@ Cada fase termina **desplegada** y usable en el celular.
 - Gráficos de carga, frecuencia y adherencia (RF-075, RF-076). Peso y medidas opcionales (RF-072).
 - Dashboard: próxima sesión, "Entrenar hoy" y resumen semanal (RF-091 a RF-094).
 
-> **Estado:** lista en la rama `fase-5`, sin desplegar.
+> **Estado:** en `main`.
 >
 > - **Hecho:**
 >   - Inicio: el próximo día de la rutina, para empezarlo con un toque, y el resumen de la semana.
