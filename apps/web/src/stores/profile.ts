@@ -8,7 +8,7 @@ import type {
 } from '@pf/shared'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { api } from '@/lib/api'
+import { api, cachedGet } from '@/lib/api'
 
 /** Perfil, equipamiento y restricciones del usuario, cacheados en memoria. */
 export const useProfileStore = defineStore('profile', () => {
@@ -27,7 +27,7 @@ export const useProfileStore = defineStore('profile', () => {
     pending ??= (async () => {
       loading.value = true
       try {
-        me.value = await api<MeResponse>('/v1/me')
+        me.value = await cachedGet<MeResponse>('/v1/me')
         return me.value
       } finally {
         loading.value = false

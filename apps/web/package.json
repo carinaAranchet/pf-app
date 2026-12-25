@@ -13,6 +13,7 @@
   "dependencies": {
     "@pf/shared": "workspace:*",
     "@supabase/supabase-js": "^2.121.0",
+    "dexie": "^4.4.7",
     "lucide-vue-next": "^1.0.0",
     "pinia": "^4.1.1",
     "sortablejs": "^1.15.7",
@@ -25,6 +26,7 @@
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.6",

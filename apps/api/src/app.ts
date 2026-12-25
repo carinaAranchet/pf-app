@@ -9,6 +9,7 @@ import { withDb } from './middleware/db'
 import { catalogRoutes } from './modules/catalog/routes'
 import { profileRoutes } from './modules/profile/routes'
 import { routineRoutes } from './modules/routines/routes'
+import { trainingRoutes } from './modules/training/routes'
 
 export interface AppOptions {
   /** Permite inyectar otra forma de verificar tokens (tests). */
@@ -41,6 +42,7 @@ export function createApp(options: AppOptions = {}) {
   v1.route('/', profileRoutes)
   v1.route('/', catalogRoutes)
   v1.route('/', routineRoutes)
+  v1.route('/', trainingRoutes)
   app.route('/v1', v1)
 
   app.notFound((c) => c.json({ error: 'No encontrado' }, 404))

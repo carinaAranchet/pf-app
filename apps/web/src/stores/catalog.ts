@@ -1,7 +1,7 @@
 import type { ExerciseDetail, ExerciseSummary } from '@pf/shared'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { api } from '@/lib/api'
+import { api, cachedGet } from '@/lib/api'
 
 export const useCatalogStore = defineStore('catalog', () => {
   const exercises = ref<ExerciseSummary[]>([])
@@ -10,7 +10,7 @@ export const useCatalogStore = defineStore('catalog', () => {
 
   async function load(force = false) {
     if (loaded.value && !force) return
-    const res = await api<{ exercises: ExerciseSummary[] }>('/v1/exercises')
+    const res = await cachedGet<{ exercises: ExerciseSummary[] }>('/v1/exercises')
     exercises.value = res.exercises
     loaded.value = true
   }
@@ -18,7 +18,7 @@ export const useCatalogStore = defineStore('catalog', () => {
   async function loadDetail(slug: string, force = false): Promise<ExerciseDetail> {
     const cached = details.value[slug]
     if (cached && !force) return cached
-    const detail = await api<ExerciseDetail>(`/v1/exercises/${slug}`)
+    const detail = await cachedGet<ExerciseDetail>(`/v1/exercises/${slug}`)
     details.value = { ...details.value, [slug]: detail }
     return detail
   }

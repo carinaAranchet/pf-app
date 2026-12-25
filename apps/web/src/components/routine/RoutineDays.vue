@@ -6,6 +6,7 @@ import { groupByBlock } from '@/lib/routine-draft'
 
 /** Días de una rutina, en modo lectura. */
 defineProps<{ days: RoutineDay[] }>()
+defineSlots<{ actions?: (props: { day: RoutineDay }) => unknown }>()
 </script>
 
 <template>
@@ -47,6 +48,7 @@ defineProps<{ days: RoutineDay[] }>()
           </li>
         </ul>
       </div>
+      <slot v-if="day.items.length" name="actions" :day="day" />
     </section>
   </div>
 </template>

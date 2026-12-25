@@ -91,7 +91,9 @@ beforeEach(() => {
   vi.mocked(catalog.listFavoriteIds).mockResolvedValue(new Set())
   vi.mocked(repo.findRoutine).mockResolvedValue(routineRow())
   vi.mocked(repo.findVersion).mockImplementation(async (_db, routineId, number) =>
-    number <= 2 ? { id: uuid(400 + number), routineId, number, createdAt: '' } : undefined,
+    number <= 2
+      ? { id: uuid(400 + number), routineId, number, createdAt: '2026-12-24 10:00:00+00' }
+      : undefined,
   )
   vi.mocked(repo.listDays).mockResolvedValue([
     { id: uuid(200), name: 'Día 1', items: [savedItem(SQUAT, 0), savedItem(RETIRED, 1)] },

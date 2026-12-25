@@ -144,7 +144,7 @@ Cada fase termina **desplegada** y usable en el celular.
 - Versionado: las sesiones apuntan a la versión de la rutina que usaron (RF-025, RN-004).
 - Bloques de calentamiento y movilidad (RF-027).
 
-> **Estado:** lista en la rama `fase-3`, sin desplegar.
+> **Estado:** en `main`.
 >
 > - **Hecho:**
 >   - Crear rutinas desde cero o desde 3 plantillas, editarlas, duplicarlas, eliminarlas y elegir cuál seguir.
@@ -152,7 +152,7 @@ Cada fase termina **desplegada** y usable en el celular.
 >   - Aviso de ejercicios incompatibles y sustitución con las alternativas compatibles primero.
 >   - Historial de versiones, con la opción de volver a una anterior.
 > - **Decisiones:**
->   - Las versiones no se modifican. Guardar crea una versión solo si cambió el contenido; restaurar copia la anterior como una nueva. En la fase 4, las sesiones apuntan a `routine_versions.id`.
+>   - Las versiones no se modifican. Guardar crea una versión solo si cambió el contenido; restaurar copia la anterior como una nueva. Las sesiones apuntan a un día de una versión.
 >   - Eliminar una rutina la archiva, para conservar los entrenamientos realizados.
 >   - Si la rutina cambió desde otro dispositivo, la API responde 409 en lugar de pisar los cambios.
 >   - Cada ejercicio se planifica por repeticiones o por tiempo, nunca ambos.
@@ -168,6 +168,23 @@ Cada fase termina **desplegada** y usable en el celular.
 - RPE y dolor con escalas visuales, aplicando RN-011.
 - Offline: Dexie guarda las series con UUID generado en el cliente. Al volver la conexión, la sincronización es idempotente (`PUT` por UUID) y nada se duplica.
 - Resumen final con volumen y comparación con la sesión anterior.
+
+> **Estado:** lista en la rama `fase-4`, sin desplegar.
+>
+> - **Hecho:**
+>   - Sesión activa: serie precargada que se registra con un toque, descanso, pausa, técnica, historial de cargas, sustituir y omitir.
+>   - Esfuerzo (RPE), dolor con zona y fatiga. Con dolor ≥ 7 sugiere parar o sustituir, avisa la próxima vez y no propone más peso (RN-011).
+>   - Resumen con duración, series, volumen y comparación con la vez anterior.
+>   - Funciona sin conexión: abrir la app, empezar, sustituir, ver la técnica y terminar. Se envía sola al volver la conexión.
+> - **Decisiones:**
+>   - La sesión se envía completa al terminar (`PUT /v1/sessions/:id`), no serie por serie. Mientras tanto vive solo en el dispositivo.
+>   - El dolor es un dato de salud: sin consentimiento no se guarda en el servidor, y al revocarlo se borra.
+>   - Al abrir la app con conexión se descarga la rutina activa, con la técnica y las alternativas de sus ejercicios.
+>   - Sin conexión se usa la sesión de Supabase guardada, aunque el token esté vencido.
+> - **Corregido:** el manifest estaba dos veces en la caché del service worker y, desde la fase 1, la app no abría sin conexión.
+> - **Pendiente:**
+>   - Probar en celulares reales: vibración (iPhone no la soporta), pantalla encendida y cortes de señal.
+>   - Los videos sin conexión, cuando existan.
 
 ### Fase 5 — Progreso y dashboard (1–2 semanas)
 
@@ -228,7 +245,7 @@ auth.users (Supabase) ─ profiles (edad, altura, nivel, días disponibles, cons
   ├─ user_restrictions (body_zone, type, severity, source, notes)
   ├─ user_equipment
   ├─ routines ── routine_versions ── routine_days ── routine_items (planificado)
-  ├─ workout_sessions (routine_version_id) ── session_sets (realizado, rpe, pain; id UUID del cliente)
+  ├─ workout_sessions (routine_day_id) ── session_exercises (rpe, pain) ── session_sets (realizado); ids UUID del cliente
   ├─ goals ── goal_milestones / goal_progress_entries
   ├─ habits ── habit_logs
   ├─ meals / water_logs

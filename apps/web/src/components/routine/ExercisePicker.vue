@@ -53,7 +53,11 @@ async function load() {
       catalog.load(),
       profile.load(),
     ])
-    alternatives.value = detail?.alternatives ?? []
+    // Los avisos salen del catálogo: el detalle guardado puede ser anterior a una restricción nueva.
+    const byId = new Map(catalog.exercises.map((e) => [e.id, e]))
+    alternatives.value = (detail?.alternatives ?? [])
+      .map((a) => byId.get(a.id) ?? a)
+      .sort((a, b) => a.conflicts.length - b.conflicts.length)
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : 'No pudimos cargar los ejercicios.'
   } finally {

@@ -64,6 +64,18 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Historial de la rutina' },
   },
   {
+    path: '/entrenamiento',
+    name: 'workout',
+    component: () => import('@/views/training/WorkoutView.vue'),
+    meta: { title: 'Entrenamiento', fullscreen: true },
+  },
+  {
+    path: '/entrenamiento/:id/resumen',
+    name: 'workout-summary',
+    component: () => import('@/views/training/WorkoutSummaryView.vue'),
+    meta: { title: 'Resumen', fullscreen: true },
+  },
+  {
     path: '/ejercicios',
     name: 'exercises',
     component: () => import('@/views/ExercisesView.vue'),

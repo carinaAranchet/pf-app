@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { CircleCheck, Copy, History, Pencil, Trash2 } from 'lucide-vue-next'
+import type { RoutineDay } from '@pf/shared'
+import { CircleCheck, Copy, History, Pencil, Play, Trash2 } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AlertBox from '@/components/AlertBox.vue'
@@ -8,12 +9,15 @@ import BottomSheet from '@/components/BottomSheet.vue'
 import ErrorRetry from '@/components/ErrorRetry.vue'
 import RoutineDays from '@/components/routine/RoutineDays.vue'
 import SubPageHeader from '@/components/SubPageHeader.vue'
+import TrainingStatus from '@/components/training/TrainingStatus.vue'
 import { ApiError } from '@/lib/api'
 import { useRoutinesStore } from '@/stores/routines'
+import { useTrainingStore } from '@/stores/training'
 
 const route = useRoute()
 const router = useRouter()
 const store = useRoutinesStore()
+const training = useTrainingStore()
 const id = ref(String(route.params.id))
 const routine = computed(() => store.details[id.value])
 const error = ref('')
@@ -60,6 +64,11 @@ async function run(action: NonNullable<typeof busy.value>, fn: () => Promise<unk
     confirmingRemove.value = false
   }
 }
+async function startDay(day: RoutineDay) {
+  if (!routine.value) return
+  await training.start(routine.value, day)
+  await router.push('/entrenamiento')
+}
 const activate = () => run('activate', () => store.activate(id.value))
 const duplicate = () =>
   run('duplicate', async () => router.push(`/rutinas/${(await store.duplicate(id.value)).id}`))
@@ -83,6 +92,7 @@ const remove = () =>
   </div>
 
   <div v-else class="flex flex-col gap-5 px-5 pb-8">
+    <TrainingStatus />
     <AlertBox v-if="error" tone="warning">
       Estás viendo la última copia que cargamos. {{ error }}
     </AlertBox>
@@ -115,7 +125,13 @@ const remove = () =>
       con tus restricciones. Al editar podés sustituirlos por alternativas.
     </AlertBox>
 
-    <RoutineDays :days="routine.days" />
+    <RoutineDays :days="routine.days">
+      <template #actions="{ day }">
+        <BaseButton v-if="!training.active" block @click="startDay(day)">
+          <Play class="size-5" aria-hidden="true" /> Empezar {{ day.name }}
+        </BaseButton>
+      </template>
+    </RoutineDays>
 
     <div class="flex flex-col border-t border-stone-200 pt-3 dark:border-stone-800">
       <RouterLink

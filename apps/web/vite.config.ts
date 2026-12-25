@@ -25,7 +25,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        // Sin webmanifest: el plugin ya lo agrega, y repetido rompe toda la caché sin conexión.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
       },
       devOptions: { enabled: false },
     }),

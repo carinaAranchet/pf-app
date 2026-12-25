@@ -12,6 +12,7 @@ import {
   type UpdateRoutineInput,
 } from '@pf/shared'
 import { HTTPException } from 'hono/http-exception'
+import { toIso } from '../../lib/dates'
 import * as catalogRepo from '../catalog/repo'
 import { getExerciseSummaries } from '../catalog/service'
 import { ensureProfile } from '../profile/repo'
@@ -70,7 +71,8 @@ async function assertExercisesAvailable(
 }
 
 export async function listRoutines(db: Db, userId: string): Promise<RoutineSummary[]> {
-  return repo.listRoutines(db, userId)
+  const routines = await repo.listRoutines(db, userId)
+  return routines.map((r) => ({ ...r, updatedAt: toIso(r.updatedAt) }))
 }
 
 /** Detalle de la versión vigente o, si se indica `number`, de una versión anterior. */
@@ -93,7 +95,7 @@ export async function getRoutine(
     isActive: routine.isActive,
     version: version.number,
     currentVersion: routine.currentVersion,
-    versionCreatedAt: version.createdAt,
+    versionCreatedAt: toIso(version.createdAt),
     days: days.map((d) => ({
       id: d.id,
       name: d.name,
@@ -195,7 +197,8 @@ export async function listVersions(
   id: string,
 ): Promise<RoutineVersionSummary[]> {
   await requireRoutine(db, userId, id)
-  return repo.listVersions(db, id)
+  const versions = await repo.listVersions(db, id)
+  return versions.map((v) => ({ ...v, createdAt: toIso(v.createdAt) }))
 }
 
 /** Restaurar copia una versión anterior como versión nueva: el historial no se reescribe. */

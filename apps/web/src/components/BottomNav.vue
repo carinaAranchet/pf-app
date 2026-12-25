@@ -10,7 +10,7 @@ const items = [
     to: '/entrenar',
     label: 'Entrenar',
     icon: Dumbbell,
-    match: ['/entrenar', '/rutinas', '/ejercicios'],
+    match: ['/entrenar', '/rutinas', '/entrenamiento', '/ejercicios'],
   },
   { to: '/asistente', label: 'IA', icon: Sparkles, match: ['/asistente'] },
   { to: '/progreso', label: 'Progreso', icon: ChartLine, match: ['/progreso'] },

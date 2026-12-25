@@ -1,13 +1,15 @@
 import {
   profiles,
+  sessionExercises,
   userEquipment,
   userRestrictions,
+  workoutSessions,
   type Db,
   type ProfileRow,
   type RestrictionRow,
 } from '@pf/db'
 import type { CreateRestrictionInput, Equipment, UpdateProfileInput } from '@pf/shared'
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, eq, inArray } from 'drizzle-orm'
 
 export async function findProfile(db: Db, userId: string): Promise<ProfileRow | undefined> {
   const [row] = await db.select().from(profiles).where(eq(profiles.id, userId)).limit(1)
@@ -103,6 +105,18 @@ export async function deleteRestriction(db: Db, userId: string, id: string): Pro
 export async function revokeHealthConsent(db: Db, userId: string): Promise<ProfileRow> {
   return db.transaction(async (tx) => {
     await tx.delete(userRestrictions).where(eq(userRestrictions.userId, userId))
+    await tx
+      .update(sessionExercises)
+      .set({ pain: null, painZone: null })
+      .where(
+        inArray(
+          sessionExercises.sessionId,
+          tx
+            .select({ id: workoutSessions.id })
+            .from(workoutSessions)
+            .where(eq(workoutSessions.userId, userId)),
+        ),
+      )
     const [row] = await tx
       .update(profiles)
       .set({ healthDataConsentAt: null })

@@ -257,6 +257,80 @@ export const routineItems = pgTable(
   ],
 )
 
+/**
+ * Sesiones terminadas (RF-028 a RF-037). El id lo genera el dispositivo: reenviar una sesión la
+ * reemplaza en lugar de duplicarla. El día pertenece a una versión inmutable de la rutina, así que
+ * siempre se sabe qué estaba planificado (RN-004, RN-005).
+ */
+export const workoutSessions = pgTable(
+  'workout_sessions',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    routineDayId: uuid('routine_day_id')
+      .notNull()
+      .references(() => routineDays.id),
+    startedAt: timestamp('started_at', { withTimezone: true, mode: 'string' }).notNull(),
+    finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'string' }).notNull(),
+    durationSeconds: integer('duration_seconds').notNull(),
+    fatigue: smallint('fatigue'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('workout_sessions_user_idx').on(t.userId, t.startedAt),
+    index('workout_sessions_day_idx').on(t.routineDayId),
+    check('workout_sessions_fatigue', sql`${t.fatigue} between 1 and 10`),
+  ],
+)
+
+export const sessionExercises = pgTable(
+  'session_exercises',
+  {
+    id: uuid('id').primaryKey(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => workoutSessions.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    exerciseId: uuid('exercise_id')
+      .notNull()
+      .references(() => exercises.id),
+    routineItemId: uuid('routine_item_id').references(() => routineItems.id),
+    rpe: smallint('rpe'),
+    /** Datos de salud: se borran al revocar el consentimiento. */
+    pain: smallint('pain'),
+    painZone: bodyZone('pain_zone'),
+  },
+  (t) => [
+    uniqueIndex('session_exercises_position_idx').on(t.sessionId, t.position),
+    index('session_exercises_exercise_idx').on(t.exerciseId),
+    index('session_exercises_item_idx').on(t.routineItemId),
+    check('session_exercises_rpe', sql`${t.rpe} between 1 and 10`),
+    check('session_exercises_pain', sql`${t.pain} between 0 and 10`),
+  ],
+)
+
+export const sessionSets = pgTable(
+  'session_sets',
+  {
+    id: uuid('id').primaryKey(),
+    sessionExerciseId: uuid('session_exercise_id')
+      .notNull()
+      .references(() => sessionExercises.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    reps: smallint('reps'),
+    durationSeconds: integer('duration_seconds'),
+    weightKg: numeric('weight_kg', { precision: 5, scale: 2, mode: 'number' }),
+    completedAt: timestamp('completed_at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (t) => [
+    uniqueIndex('session_sets_position_idx').on(t.sessionExerciseId, t.position),
+    check('session_sets_reps_or_time', sql`(${t.reps} is null) <> (${t.durationSeconds} is null)`),
+  ],
+)
+
 export type ProfileRow = typeof profiles.$inferSelect
 export type RestrictionRow = typeof userRestrictions.$inferSelect
 export type ExerciseRow = typeof exercises.$inferSelect

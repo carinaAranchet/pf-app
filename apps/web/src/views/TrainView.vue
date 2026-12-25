@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorRetry from '@/components/ErrorRetry.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import TrainingStatus from '@/components/training/TrainingStatus.vue'
 import { ApiError } from '@/lib/api'
 import { useRoutinesStore } from '@/stores/routines'
 
@@ -27,6 +28,8 @@ const newButton =
 
 <template>
   <PageHeader title="Entrenar" subtitle="Tus rutinas y la biblioteca de ejercicios." />
+
+  <TrainingStatus class="mx-5 mb-6" />
 
   <section class="mb-6" aria-labelledby="my-routines">
     <h2 id="my-routines" class="mb-3 px-5 text-lg font-semibold">Mis rutinas</h2>

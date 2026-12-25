@@ -11,9 +11,11 @@ import { computed, onMounted, ref } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import TrainingStatus from '@/components/training/TrainingStatus.vue'
 import { ApiError } from '@/lib/api'
 import { useProfileStore } from '@/stores/profile'
 import { useRoutinesStore } from '@/stores/routines'
+import { useTrainingStore } from '@/stores/training'
 
 const profileStore = useProfileStore()
 const routines = useRoutinesStore()
@@ -32,6 +34,8 @@ async function load(force = false) {
   error.value = ''
   try {
     await Promise.all([profileStore.load(force), routines.load()])
+    // Deja la rutina y las últimas cargas en el dispositivo para entrenar sin conexión.
+    void useTrainingStore().prepareOffline(routines.active?.id)
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : 'Algo salió mal.'
   } finally {
@@ -54,6 +58,8 @@ onMounted(() => load())
     <p class="flex-1 text-sm">{{ error }}</p>
     <BaseButton variant="ghost" @click="load(true)">Reintentar</BaseButton>
   </div>
+
+  <TrainingStatus class="mx-5 mb-4" />
 
   <section aria-labelledby="next-session" class="mb-6">
     <h2 id="next-session" class="sr-only">Tu rutina</h2>
