@@ -8,12 +8,18 @@ export {
   exerciseContraindications,
   exercises,
   profiles,
+  routineDays,
+  routineItems,
+  routines,
+  routineVersions,
   userEquipment,
   userFavoriteExercises,
   userRestrictions,
   type ExerciseRow,
   type ProfileRow,
   type RestrictionRow,
+  type RoutineItemRow,
+  type RoutineRow,
 } from './schema'
 
 /**
@@ -28,3 +34,5 @@ export function createDb(databaseUrl: string) {
 }
 
 export type Db = ReturnType<typeof createDb>['db']
+/** La conexión dentro de `db.transaction(...)`. */
+export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]

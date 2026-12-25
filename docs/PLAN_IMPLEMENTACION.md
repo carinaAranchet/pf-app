@@ -144,6 +144,22 @@ Cada fase termina **desplegada** y usable en el celular.
 - Versionado: las sesiones apuntan a la versión de la rutina que usaron (RF-025, RN-004).
 - Bloques de calentamiento y movilidad (RF-027).
 
+> **Estado:** lista en la rama `fase-3`, sin desplegar.
+>
+> - **Hecho:**
+>   - Crear rutinas desde cero o desde 3 plantillas, editarlas, duplicarlas, eliminarlas y elegir cuál seguir.
+>   - Editor con drag & drop táctil, teclado y botones; días, bloques, series, repeticiones o tiempo, peso, descanso y notas.
+>   - Aviso de ejercicios incompatibles y sustitución con las alternativas compatibles primero.
+>   - Historial de versiones, con la opción de volver a una anterior.
+> - **Decisiones:**
+>   - Las versiones no se modifican. Guardar crea una versión solo si cambió el contenido; restaurar copia la anterior como una nueva. En la fase 4, las sesiones apuntan a `routine_versions.id`.
+>   - Eliminar una rutina la archiva, para conservar los entrenamientos realizados.
+>   - Si la rutina cambió desde otro dispositivo, la API responde 409 en lugar de pisar los cambios.
+>   - Cada ejercicio se planifica por repeticiones o por tiempo, nunca ambos.
+>   - Las plantillas están en `packages/shared/src/routine-templates.ts` y un test verifica que usen ejercicios del catálogo.
+> - **Pendiente:**
+>   - Que un profesional revise las plantillas (series, repeticiones y descansos).
+
 ### Fase 4 — Sesión activa y offline (2–3 semanas) ⭐
 
 - Un ejercicio a la vez, la última carga visible y botones grandes (RF-028 a RF-037).

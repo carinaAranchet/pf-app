@@ -37,6 +37,20 @@ export async function findExerciseById(db: Db, id: string): Promise<ExerciseRow 
   return row
 }
 
+/** Incluye los despublicados: una rutina guardada puede seguir usándolos. */
+export async function listExercisesByIds(db: Db, ids: string[]): Promise<ExerciseRow[]> {
+  if (ids.length === 0) return []
+  return db.select().from(exercises).where(inArray(exercises.id, ids))
+}
+
+export async function listExercisesBySlugs(db: Db, slugs: string[]): Promise<ExerciseRow[]> {
+  if (slugs.length === 0) return []
+  return db
+    .select()
+    .from(exercises)
+    .where(and(inArray(exercises.slug, slugs), eq(exercises.isPublished, true)))
+}
+
 export async function listContraindications(
   db: Db,
   exerciseIds?: string[],

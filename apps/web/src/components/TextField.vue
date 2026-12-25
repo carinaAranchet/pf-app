@@ -11,6 +11,7 @@ const props = withDefaults(
     error?: string
     required?: boolean
     minlength?: number
+    maxlength?: number
     inputmode?: 'text' | 'numeric' | 'decimal'
     suffix?: string
     placeholder?: string
@@ -22,6 +23,7 @@ const props = withDefaults(
     error: '',
     required: false,
     minlength: undefined,
+    maxlength: undefined,
     inputmode: 'text',
     suffix: '',
     placeholder: '',
@@ -50,6 +52,7 @@ const describedBy = computed(() =>
         :autocomplete="autocomplete"
         :required="required"
         :minlength="minlength"
+        :maxlength="maxlength"
         :inputmode="inputmode"
         :placeholder="placeholder"
         :aria-invalid="!!error"

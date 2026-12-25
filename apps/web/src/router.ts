@@ -34,6 +34,36 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Entrenar' },
   },
   {
+    path: '/rutinas/nueva',
+    name: 'routine-new',
+    component: () => import('@/views/routines/NewRoutineView.vue'),
+    meta: { title: 'Nueva rutina' },
+  },
+  {
+    path: '/rutinas/nueva/editar',
+    name: 'routine-create',
+    component: () => import('@/views/routines/RoutineEditView.vue'),
+    meta: { title: 'Nueva rutina', fullscreen: true },
+  },
+  {
+    path: '/rutinas/:id',
+    name: 'routine',
+    component: () => import('@/views/routines/RoutineDetailView.vue'),
+    meta: { title: 'Rutina' },
+  },
+  {
+    path: '/rutinas/:id/editar',
+    name: 'routine-edit',
+    component: () => import('@/views/routines/RoutineEditView.vue'),
+    meta: { title: 'Editar rutina', fullscreen: true },
+  },
+  {
+    path: '/rutinas/:id/historial',
+    name: 'routine-history',
+    component: () => import('@/views/routines/RoutineHistoryView.vue'),
+    meta: { title: 'Historial de la rutina' },
+  },
+  {
     path: '/ejercicios',
     name: 'exercises',
     component: () => import('@/views/ExercisesView.vue'),

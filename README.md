@@ -15,7 +15,7 @@ Vue 3 + TypeScript + Tailwind (PWA) · Hono sobre Cloudflare Workers · Supabase
 ```
 apps/web        PWA (Vue)
 apps/api        API (Hono, Cloudflare Workers)
-packages/shared Esquemas Zod, tipos, taxonomía de restricciones y del catálogo
+packages/shared Esquemas Zod, tipos, taxonomía de restricciones y del catálogo, plantillas de rutinas
 packages/db     Esquema Drizzle, migraciones y seed del catálogo de ejercicios
 ```
 
@@ -37,6 +37,6 @@ pnpm db:seed     # carga o actualiza el catálogo de ejercicios
 | ------------------------ | ------------------------------------------------------------------------ |
 | 1 — Esqueleto que camina | ✅ Desplegada                                                            |
 | 2 — Perfil y catálogo    | ✅ Desplegada (faltan los videos y la revisión profesional del catálogo) |
-| 3 — Rutinas              | Pendiente                                                                |
+| 3 — Rutinas              | Lista en la rama `fase-3`, sin desplegar                                 |
 
 El detalle de cada fase está en el [plan de implementación](docs/PLAN_IMPLEMENTACION.md#4-fases-de-desarrollo).

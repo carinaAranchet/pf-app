@@ -6,3 +6,5 @@ z.config(z.locales.es())
 export * from './restrictions'
 export * from './catalog'
 export * from './profile'
+export * from './routines'
+export * from './routine-templates'

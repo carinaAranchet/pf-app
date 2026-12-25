@@ -8,10 +8,13 @@ import {
   RESTRICTION_SEVERITIES,
   RESTRICTION_SOURCES,
   RESTRICTION_TYPES,
+  ROUTINE_BLOCKS,
   TRAINING_GOALS,
 } from '@pf/shared'
+import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   index,
   integer,
   numeric,
@@ -36,6 +39,7 @@ export const bodyZone = pgEnum('body_zone', BODY_ZONES)
 export const restrictionType = pgEnum('restriction_type', RESTRICTION_TYPES)
 export const restrictionSeverity = pgEnum('restriction_severity', RESTRICTION_SEVERITIES)
 export const restrictionSource = pgEnum('restriction_source', RESTRICTION_SOURCES)
+export const routineBlock = pgEnum('routine_block', ROUTINE_BLOCKS)
 
 const createdAt = () =>
   timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow()
@@ -165,6 +169,96 @@ export const userFavoriteExercises = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.exerciseId] })],
 )
 
+/**
+ * Rutinas (RF-018). El contenido vive en las versiones, que nunca se modifican: cada cambio crea
+ * una versión nueva (RF-025). Las rutinas se archivan en lugar de borrarse, para conservar las
+ * sesiones que las usaron.
+ */
+export const routines = pgTable(
+  'routines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    /** Rutina que el usuario está siguiendo: una sola por usuario. */
+    isActive: boolean('is_active').notNull().default(false),
+    /** Número de la versión vigente. */
+    currentVersion: integer('current_version').notNull().default(1),
+    archivedAt: timestamp('archived_at', { withTimezone: true, mode: 'string' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('routines_user_idx').on(t.userId),
+    uniqueIndex('routines_one_active_idx')
+      .on(t.userId)
+      .where(sql`${t.isActive}`),
+  ],
+)
+
+export const routineVersions = pgTable(
+  'routine_versions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    routineId: uuid('routine_id')
+      .notNull()
+      .references(() => routines.id, { onDelete: 'cascade' }),
+    number: integer('number').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('routine_versions_number_idx').on(t.routineId, t.number)],
+)
+
+/** Días de una versión (RF-020). */
+export const routineDays = pgTable(
+  'routine_days',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    versionId: uuid('version_id')
+      .notNull()
+      .references(() => routineVersions.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    name: text('name').notNull(),
+  },
+  (t) => [uniqueIndex('routine_days_position_idx').on(t.versionId, t.position)],
+)
+
+/** Ejercicios planificados de un día (RF-021, RF-027). */
+export const routineItems = pgTable(
+  'routine_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    dayId: uuid('day_id')
+      .notNull()
+      .references(() => routineDays.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    block: routineBlock('block').notNull().default('principal'),
+    // Sin cascade: un ejercicio usado en una rutina se despublica, no se borra.
+    exerciseId: uuid('exercise_id')
+      .notNull()
+      .references(() => exercises.id),
+    sets: smallint('sets').notNull(),
+    repsMin: smallint('reps_min'),
+    repsMax: smallint('reps_max'),
+    durationSeconds: integer('duration_seconds'),
+    weightKg: numeric('weight_kg', { precision: 5, scale: 2, mode: 'number' }),
+    restSeconds: smallint('rest_seconds').notNull(),
+    notes: text('notes'),
+  },
+  (t) => [
+    uniqueIndex('routine_items_position_idx').on(t.dayId, t.position),
+    index('routine_items_exercise_idx').on(t.exerciseId),
+    check(
+      'routine_items_reps_or_time',
+      sql`(${t.repsMin} is null) = (${t.repsMax} is null) and (${t.repsMin} is null) <> (${t.durationSeconds} is null)`,
+    ),
+  ],
+)
+
 export type ProfileRow = typeof profiles.$inferSelect
 export type RestrictionRow = typeof userRestrictions.$inferSelect
 export type ExerciseRow = typeof exercises.$inferSelect
+export type RoutineRow = typeof routines.$inferSelect
+export type RoutineItemRow = typeof routineItems.$inferSelect

@@ -24,7 +24,14 @@ describe('BottomNav', () => {
   it('marca la sección también en sus subpantallas', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
-      routes: ['/', '/entrenar', '/ejercicios/:slug', '/perfil', '/perfil/salud'].map((path) => ({
+      routes: [
+        '/',
+        '/entrenar',
+        '/ejercicios/:slug',
+        '/rutinas/:id',
+        '/perfil',
+        '/perfil/salud',
+      ].map((path) => ({
         path,
         component: { template: '<div />' },
       })),
@@ -32,6 +39,9 @@ describe('BottomNav', () => {
     router.push('/ejercicios/sentadilla')
     await router.isReady()
     const wrapper = mount(BottomNav, { global: { plugins: [router] } })
+    expect(wrapper.findAll('a[aria-current="page"]').map((l) => l.text())).toEqual(['Entrenar'])
+
+    await router.push('/rutinas/1')
     expect(wrapper.findAll('a[aria-current="page"]').map((l) => l.text())).toEqual(['Entrenar'])
 
     await router.push('/perfil/salud')

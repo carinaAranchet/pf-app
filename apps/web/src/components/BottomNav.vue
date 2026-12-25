@@ -6,7 +6,12 @@ const route = useRoute()
 
 const items = [
   { to: '/', label: 'Inicio', icon: House, match: [] as string[] },
-  { to: '/entrenar', label: 'Entrenar', icon: Dumbbell, match: ['/entrenar', '/ejercicios'] },
+  {
+    to: '/entrenar',
+    label: 'Entrenar',
+    icon: Dumbbell,
+    match: ['/entrenar', '/rutinas', '/ejercicios'],
+  },
   { to: '/asistente', label: 'IA', icon: Sparkles, match: ['/asistente'] },
   { to: '/progreso', label: 'Progreso', icon: ChartLine, match: ['/progreso'] },
   { to: '/perfil', label: 'Perfil', icon: UserRound, match: ['/perfil'] },

@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { supabase } from '@/lib/supabase'
 import { useCatalogStore } from './catalog'
 import { useProfileStore } from './profile'
+import { useRoutinesStore } from './routines'
 
 export const useAuthStore = defineStore('auth', () => {
   const session = ref<Session | null>(null)
@@ -33,6 +34,7 @@ export const useAuthStore = defineStore('auth', () => {
     session.value = null
     useProfileStore().reset()
     useCatalogStore().clear()
+    useRoutinesStore().clear()
   }
 
   return { session, user, ready, recovering, isAuthenticated, init, signOut }

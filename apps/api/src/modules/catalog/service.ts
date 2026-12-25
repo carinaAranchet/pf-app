@@ -53,6 +53,24 @@ export async function listExercises(db: Db, userId: string): Promise<ExerciseSum
   return rows.map((row) => toSummary(row, contraindications, restrictions, favorites))
 }
 
+/** Resumen de ejercicios puntuales, por id, con los conflictos del usuario ya calculados. */
+export async function getExerciseSummaries(
+  db: Db,
+  userId: string,
+  ids: string[],
+): Promise<Map<string, ExerciseSummary>> {
+  const unique = [...new Set(ids)]
+  const [rows, contraindications, restrictions, favorites] = await Promise.all([
+    repo.listExercisesByIds(db, unique),
+    repo.listContraindications(db, unique),
+    repo.listUserRestrictionTags(db, userId),
+    repo.listFavoriteIds(db, userId),
+  ])
+  return new Map(
+    rows.map((row) => [row.id, toSummary(row, contraindications, restrictions, favorites)]),
+  )
+}
+
 export async function getExercise(db: Db, userId: string, slug: string): Promise<ExerciseDetail> {
   const row = await repo.findExerciseBySlug(db, slug)
   if (!row) throw new HTTPException(404, { message: 'No encontramos ese ejercicio.' })
