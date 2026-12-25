@@ -10,6 +10,7 @@ import {
 import { computed, onMounted, ref } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import InstallCard from '@/components/InstallCard.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import TrainingStatus from '@/components/training/TrainingStatus.vue'
 import { ApiError } from '@/lib/api'
@@ -60,6 +61,7 @@ onMounted(() => load())
   </div>
 
   <TrainingStatus class="mx-5 mb-4" />
+  <InstallCard class="mx-5 mb-4" />
 
   <section aria-labelledby="next-session" class="mb-6">
     <h2 id="next-session" class="sr-only">Tu rutina</h2>

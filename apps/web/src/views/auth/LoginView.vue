@@ -5,6 +5,7 @@ import AuthLayout from '@/components/AuthLayout.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import TextField from '@/components/TextField.vue'
 import { authErrorMessage } from '@/lib/auth-errors'
+import { shouldSuggestInstall } from '@/lib/install'
 import { supabase } from '@/lib/supabase'
 
 const router = useRouter()
@@ -13,6 +14,8 @@ const email = ref('')
 const password = ref('')
 const error = ref('')
 const loading = ref(false)
+// Conviene instalar antes de ingresar: la app instalada puede pedir la cuenta otra vez.
+const suggestInstall = shouldSuggestInstall()
 
 async function submit() {
   error.value = ''
@@ -62,6 +65,12 @@ async function submit() {
       ¿No tenés cuenta?
       <RouterLink to="/registro" class="font-semibold text-brand-700 dark:text-brand-300"
         >Creá una</RouterLink
+      >
+      <RouterLink
+        v-if="suggestInstall"
+        to="/instalar"
+        class="mt-2 flex min-h-12 items-center justify-center font-medium text-brand-700 dark:text-brand-300"
+        >Instalar la app en iPhone</RouterLink
       >
     </template>
   </AuthLayout>

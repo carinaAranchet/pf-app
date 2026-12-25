@@ -176,6 +176,7 @@ Cada fase termina **desplegada** y usable en el celular.
 >   - Esfuerzo (RPE), dolor con zona y fatiga. Con dolor ≥ 7 sugiere parar o sustituir, avisa la próxima vez y no propone más peso (RN-011).
 >   - Resumen con duración, series, volumen y comparación con la vez anterior.
 >   - Funciona sin conexión: abrir la app, empezar, sustituir, ver la técnica y terminar. Se envía sola al volver la conexión.
+> - **Agregado:** instrucciones para instalar la app en iPhone (`/instalar`), con acceso desde Inicio, Perfil e Ingresar.
 > - **Decisiones:**
 >   - La sesión se envía completa al terminar (`PUT /v1/sessions/:id`), no serie por serie. Mientras tanto vive solo en el dispositivo.
 >   - El dolor es un dato de salud: sin consentimiento no se guarda en el servidor, y al revocarlo se borra.
@@ -184,6 +185,7 @@ Cada fase termina **desplegada** y usable en el celular.
 > - **Corregido:** el manifest estaba dos veces en la caché del service worker y, desde la fase 1, la app no abría sin conexión.
 > - **Pendiente:**
 >   - Probar en celulares reales: vibración (iPhone no la soporta), pantalla encendida y cortes de señal.
+>   - Seguir los pasos de instalación en un iPhone real.
 >   - Los videos sin conexión, cuando existan.
 
 ### Fase 5 — Progreso y dashboard (1–2 semanas)

@@ -130,6 +130,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Lesiones y restricciones' },
   },
   {
+    path: '/instalar',
+    name: 'install',
+    component: () => import('@/views/InstallView.vue'),
+    meta: { public: true, title: 'Instalar en iPhone' },
+  },
+  {
     path: '/ingresar',
     name: 'login',
     component: () => import('@/views/auth/LoginView.vue'),

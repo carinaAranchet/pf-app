@@ -7,6 +7,7 @@ import {
   LogOut,
   Monitor,
   Moon,
+  Smartphone,
   Sun,
   Target,
   UserRound,
@@ -16,6 +17,7 @@ import { useRouter } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useTheme, type Theme } from '@/composables/useTheme'
+import { isInstalled } from '@/lib/install'
 import { useAuthStore } from '@/stores/auth'
 import { useProfileStore } from '@/stores/profile'
 
@@ -75,6 +77,16 @@ const sections = computed(() => {
           ? `${r.length} ${r.length === 1 ? 'restricción' : 'restricciones'}`
           : 'Ninguna',
     },
+    ...(isInstalled()
+      ? []
+      : [
+          {
+            to: '/instalar',
+            icon: Smartphone,
+            label: 'Instalar en iPhone',
+            summary: 'Cómo agregarla a tu pantalla de inicio',
+          },
+        ]),
   ]
 })
 
