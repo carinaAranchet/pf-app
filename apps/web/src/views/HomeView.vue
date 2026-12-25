@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { SessionSummary } from '@pf/shared'
 import {
   CalendarCheck,
   CalendarPlus,
@@ -7,12 +8,15 @@ import {
   Sparkles,
   WifiOff,
 } from 'lucide-vue-next'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import InstallCard from '@/components/InstallCard.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import WeekSummary from '@/components/progress/WeekSummary.vue'
+import NextWorkout from '@/components/training/NextWorkout.vue'
 import TrainingStatus from '@/components/training/TrainingStatus.vue'
+import { useToday } from '@/composables/useToday'
 import { ApiError } from '@/lib/api'
 import { useProfileStore } from '@/stores/profile'
 import { useRoutinesStore } from '@/stores/routines'
@@ -20,7 +24,10 @@ import { useTrainingStore } from '@/stores/training'
 
 const profileStore = useProfileStore()
 const routines = useRoutinesStore()
-const loading = ref(!routines.loaded)
+const training = useTrainingStore()
+const today = useToday()
+const sessions = ref<SessionSummary[] | null>(null)
+const loading = ref(true)
 const error = ref('')
 
 const greeting = computed(() => {
@@ -30,21 +37,37 @@ const greeting = computed(() => {
   return name ? `${base}, ${name}` : base
 })
 
+const routine = computed(() =>
+  routines.active ? (routines.details[routines.active.id] ?? null) : null,
+)
+
+const loadHistory = async () => {
+  sessions.value = await training.history()
+}
 async function load(force = false) {
-  loading.value = !routines.loaded
+  loading.value = true
   error.value = ''
   try {
+    const history = loadHistory()
+    history.catch(() => {}) // se informa abajo, junto con lo demás
     await Promise.all([profileStore.load(force), routines.load()])
-    // Deja la rutina y las últimas cargas en el dispositivo para entrenar sin conexión.
-    void useTrainingStore().prepareOffline(routines.active?.id)
+    if (routines.active) {
+      const { days } = await routines.loadDetail(routines.active.id)
+      // Deja las últimas cargas y la técnica en el dispositivo para entrenar sin conexión.
+      void training.prepareOffline(days)
+    }
+    await history
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : 'Algo salió mal.'
   } finally {
     loading.value = false
   }
 }
-
 onMounted(() => load())
+watch(
+  () => training.pending.length,
+  () => void loadHistory().catch(() => {}),
+)
 </script>
 
 <template>
@@ -65,8 +88,15 @@ onMounted(() => load())
 
   <section aria-labelledby="next-session" class="mb-6">
     <h2 id="next-session" class="sr-only">Tu rutina</h2>
+    <NextWorkout
+      v-if="routine && sessions"
+      class="mx-5"
+      :routine="routine"
+      :sessions="sessions"
+      :today="today"
+    />
     <div
-      v-if="loading"
+      v-else-if="loading"
       class="mx-5 h-44 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800"
     />
     <RouterLink
@@ -98,6 +128,14 @@ onMounted(() => load())
       </RouterLink>
     </EmptyState>
   </section>
+
+  <WeekSummary
+    v-if="sessions?.length"
+    class="mx-5 mb-6"
+    :sessions="sessions"
+    :today="today"
+    :goal="profileStore.profile?.daysPerWeek ?? null"
+  />
 
   <section class="mx-5 space-y-3">
     <RouterLink

@@ -15,6 +15,7 @@ import { sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   numeric,
@@ -329,6 +330,28 @@ export const sessionSets = pgTable(
     uniqueIndex('session_sets_position_idx').on(t.sessionExerciseId, t.position),
     check('session_sets_reps_or_time', sql`(${t.reps} is null) <> (${t.durationSeconds} is null)`),
   ],
+)
+
+const measure = (name: string) => numeric(name, { precision: 5, scale: 2, mode: 'number' })
+
+/** Peso y medidas opcionales (RF-072), una fila por día. Son datos de salud: requieren consentimiento. */
+export const bodyMeasurements = pgTable(
+  'body_measurements',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    date: date('date', { mode: 'string' }).notNull(),
+    weightKg: measure('weight_kg'),
+    waistCm: measure('waist_cm'),
+    hipCm: measure('hip_cm'),
+    chestCm: measure('chest_cm'),
+    armCm: measure('arm_cm'),
+    thighCm: measure('thigh_cm'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.date] })],
 )
 
 export type ProfileRow = typeof profiles.$inferSelect

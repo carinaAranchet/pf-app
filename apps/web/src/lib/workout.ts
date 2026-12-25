@@ -178,6 +178,7 @@ export function summarize(s: LocalSession): SessionSummary {
     id: s.id,
     routineId: s.routineId,
     routineName: s.routineName,
+    routineDayId: s.dayId,
     dayName: s.dayName,
     startedAt: new Date(s.startedAt).toISOString(),
     durationSeconds: Math.round(elapsedMs(s, s.finishedAt ?? s.startedAt) / 1000),

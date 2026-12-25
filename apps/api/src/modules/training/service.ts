@@ -6,8 +6,11 @@ import { listExercisesByIds } from '../catalog/repo'
 import { ensureProfile } from '../profile/repo'
 import * as repo from './repo'
 
-const SESSIONS_LIMIT = 50
+/** Alcanza para las 12 semanas que muestra Progreso, entrenando todos los días. */
+const SESSIONS_LIMIT = 120
 const HISTORY_LIMIT = 10
+/** Sesiones por ejercicio en el gráfico de cargas. */
+const TREND_LIMIT = 60
 
 /** Guarda una sesión terminada. Es idempotente: reenviarla no duplica nada. */
 export async function saveSession(db: Db, userId: string, id: string, input: SaveSessionInput) {
@@ -74,8 +77,10 @@ export async function getExerciseHistory(
   db: Db,
   userId: string,
   exerciseId: string,
+  full = false,
 ): Promise<ExerciseLog[]> {
-  const entries = await repo.listExerciseEntries(db, userId, exerciseId, HISTORY_LIMIT)
+  const limit = full ? TREND_LIMIT : HISTORY_LIMIT
+  const entries = await repo.listExerciseEntries(db, userId, exerciseId, limit)
   return (await withSets(db, entries)).map(({ date, sets, rpe, pain }) => ({
     date,
     sets,

@@ -14,7 +14,6 @@ import { db, localUser, readCache } from '@/lib/offline-db'
 import * as workout from '@/lib/workout'
 import type { LocalExercise, LocalSession } from '@/lib/workout'
 import { useCatalogStore } from './catalog'
-import { useRoutinesStore } from './routines'
 
 /** Las sesiones ya enviadas se conservan un tiempo para ver el resumen y comparar sin conexión. */
 const KEEP_SYNCED_MS = 60 * 24 * 60 * 60 * 1000
@@ -85,15 +84,13 @@ export const useTrainingStore = defineStore('training', () => {
   const loadSessions = async () =>
     (await cachedGet<{ sessions: SessionSummary[] }>(SESSIONS)).sessions
 
-  /** Descarga lo necesario para entrenar sin conexión. Si algo falla, se reintenta otro día. */
-  async function prepareOffline(routineId?: string) {
-    const [routine] = await Promise.allSettled([
-      routineId ? useRoutinesStore().loadDetail(routineId) : null,
-      loadLastPerformance(),
-      loadSessions(),
-      useCatalogStore().load(),
-    ])
-    if (routine.status === 'fulfilled' && routine.value) await downloadTechnique(routine.value.days)
+  /**
+   * Descarga lo necesario para entrenar esos días sin conexión. Si algo falla, se reintenta la
+   * próxima vez.
+   */
+  async function prepareOffline(days: RoutineDay[]) {
+    await Promise.allSettled([loadLastPerformance(), useCatalogStore().load()])
+    await downloadTechnique(days)
   }
 
   async function start(routine: RoutineDetail, day: RoutineDay) {
@@ -102,8 +99,8 @@ export const useTrainingStore = defineStore('training', () => {
     if (active.value || !userId) return
     active.value = workout.createSession(userId, plain(routine), plain(day), Date.now())
     await persist(active.value)
-    void prepareOffline()
-    void downloadTechnique([day])
+    void loadSessions().catch(() => {}) // para comparar al terminar
+    void prepareOffline([day])
   }
 
   /**
@@ -223,13 +220,19 @@ export const useTrainingStore = defineStore('training', () => {
     return session?.userId === localUser() ? session : undefined
   }
 
-  /** Sesiones del servidor más las de este dispositivo, sin repetir. */
+  /**
+   * Sesiones del servidor más las de este dispositivo, sin repetir. Falla solo si no hay ninguna
+   * para mostrar: no es lo mismo que no haber entrenado nunca.
+   */
   async function history(): Promise<SessionSummary[]> {
     const userId = localUser() ?? ''
     const local = (await db.sessions.where({ userId }).toArray()).filter(
       (s) => s.status !== 'active',
     )
-    const remote = await loadSessions().catch(() => [])
+    const remote = await loadSessions().catch((e: unknown) => {
+      if (local.length === 0) throw e
+      return []
+    })
     const ids = new Set(remote.map((s) => s.id))
     return [...remote, ...local.filter((s) => !ids.has(s.id)).map(workout.summarize)]
   }

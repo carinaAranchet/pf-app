@@ -88,11 +88,11 @@ export async function revokeHealthConsent(db: Db, userId: string) {
 }
 
 /** Los datos de salud solo se guardan con consentimiento explícito. */
-async function assertHealthConsent(db: Db, userId: string) {
+export async function assertHealthConsent(db: Db, userId: string) {
   const profile = await repo.ensureProfile(db, userId)
   if (!profile.healthDataConsentAt) {
     throw new HTTPException(403, {
-      message: 'Para guardar lesiones o restricciones necesitamos tu consentimiento.',
+      message: 'Para guardar datos de salud necesitamos tu consentimiento.',
     })
   }
 }

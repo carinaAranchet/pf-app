@@ -13,12 +13,13 @@ import {
   type RestrictionSource,
   type RestrictionType,
 } from '@pf/shared'
-import { Plus, ShieldCheck, Trash2 } from 'lucide-vue-next'
+import { Plus, Trash2 } from 'lucide-vue-next'
 import { ref } from 'vue'
 import AlertBox from '@/components/AlertBox.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import ChipButton from '@/components/ChipButton.vue'
 import ChoiceCard from '@/components/ChoiceCard.vue'
+import HealthConsent from '@/components/profile/HealthConsent.vue'
 import { ApiError } from '@/lib/api'
 import { useCatalogStore } from '@/stores/catalog'
 import { useProfileStore } from '@/stores/profile'
@@ -26,7 +27,6 @@ import { useProfileStore } from '@/stores/profile'
 const store = useProfileStore()
 const catalog = useCatalogStore()
 
-const accepted = ref(false)
 const busy = ref(false)
 const error = ref('')
 const adding = ref(false)
@@ -83,7 +83,7 @@ function remove(id: string) {
 function revoke() {
   if (
     window.confirm(
-      'Vamos a borrar todas tus lesiones, restricciones y el dolor que anotaste al entrenar. ¿Querés continuar?',
+      'Vamos a borrar tus lesiones y restricciones, el dolor que anotaste al entrenar, tu peso y tus medidas. ¿Querés continuar?',
     )
   ) {
     void run(() => store.revokeHealthConsent())
@@ -94,34 +94,11 @@ function revoke() {
 <template>
   <div class="flex flex-col gap-4">
     <!-- Consentimiento: requisito para guardar datos de salud -->
-    <template v-if="!store.hasHealthConsent">
-      <div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-stone-900">
-        <div class="mb-3 flex items-center gap-2 text-brand-700 dark:text-brand-300">
-          <ShieldCheck class="size-6" aria-hidden="true" />
-          <h3 class="font-semibold">Tus datos de salud son tuyos</h3>
-        </div>
-        <ul class="mb-4 list-disc space-y-1 pl-5 text-sm text-stone-700 dark:text-stone-300">
-          <li>Los usamos solo para adaptar los ejercicios y avisarte si algo no es compatible.</li>
-          <li>No los compartimos con nadie.</li>
-          <li>Podés borrarlos cuando quieras.</li>
-        </ul>
-        <label class="flex min-h-11 cursor-pointer items-start gap-3">
-          <input v-model="accepted" type="checkbox" class="mt-1 size-5 shrink-0 accent-brand-600" />
-          <span class="text-sm">
-            Acepto que la app guarde mis lesiones y restricciones con este fin.
-          </span>
-        </label>
-        <BaseButton
-          class="mt-4"
-          block
-          :loading="busy"
-          :disabled="!accepted"
-          @click="run(() => store.giveHealthConsent())"
-        >
-          Continuar
-        </BaseButton>
-      </div>
-    </template>
+    <HealthConsent
+      v-if="!store.hasHealthConsent"
+      :busy="busy"
+      @accept="run(store.giveHealthConsent)"
+    />
 
     <template v-else>
       <ul v-if="store.restrictions.length" class="flex flex-col gap-2">

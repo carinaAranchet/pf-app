@@ -4,6 +4,7 @@ import * as schema from './schema'
 
 export * as schema from './schema'
 export {
+  bodyMeasurements,
   exerciseAlternatives,
   exerciseContraindications,
   exercises,

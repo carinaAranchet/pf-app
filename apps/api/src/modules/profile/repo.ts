@@ -1,4 +1,5 @@
 import {
+  bodyMeasurements,
   profiles,
   sessionExercises,
   userEquipment,
@@ -105,6 +106,7 @@ export async function deleteRestriction(db: Db, userId: string, id: string): Pro
 export async function revokeHealthConsent(db: Db, userId: string): Promise<ProfileRow> {
   return db.transaction(async (tx) => {
     await tx.delete(userRestrictions).where(eq(userRestrictions.userId, userId))
+    await tx.delete(bodyMeasurements).where(eq(bodyMeasurements.userId, userId))
     await tx
       .update(sessionExercises)
       .set({ pain: null, painZone: null })
@@ -119,7 +121,7 @@ export async function revokeHealthConsent(db: Db, userId: string): Promise<Profi
       )
     const [row] = await tx
       .update(profiles)
-      .set({ healthDataConsentAt: null })
+      .set({ healthDataConsentAt: null, weightKg: null })
       .where(eq(profiles.id, userId))
       .returning()
     return row!

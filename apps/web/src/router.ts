@@ -100,6 +100,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Progreso' },
   },
   {
+    path: '/progreso/medidas',
+    name: 'measurements',
+    component: () => import('@/views/progress/MeasurementsView.vue'),
+    meta: { title: 'Peso y medidas' },
+  },
+  {
     path: '/perfil',
     name: 'profile',
     component: () => import('@/views/ProfileView.vue'),

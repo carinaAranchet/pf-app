@@ -29,6 +29,16 @@ export function requireUuid(value: string | undefined): string {
   return value
 }
 
+/** Valida que un parámetro de ruta sea una fecha real "AAAA-MM-DD". */
+export function requireDate(value: string | undefined): string {
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? Date.parse(`${value}T00:00:00Z`) : NaN
+  // "2026-02-30" se interpreta como 2 de marzo: se compara para rechazarla.
+  if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== value) {
+    throw new HTTPException(400, { message: 'Fecha inválida.' })
+  }
+  return value
+}
+
 /** Drizzle normalmente parsea los arrays de enums; esto cubre el caso en que lleguen como texto. */
 export function asArray<T extends string>(value: T[] | string | null | undefined): T[] {
   if (Array.isArray(value)) return value

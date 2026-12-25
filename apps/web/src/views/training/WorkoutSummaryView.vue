@@ -3,6 +3,7 @@ import type { SessionSummary } from '@pf/shared'
 import { CircleCheck, CloudOff } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { formatKg } from '@/lib/format'
 import {
   formatClock,
   formatSet,
@@ -28,7 +29,6 @@ onMounted(async () => {
 const summary = computed(() => (session.value ? summarize(session.value) : null))
 const exercises = computed(() => session.value?.exercises.filter((e) => e.sets.length) ?? [])
 const pending = computed(() => training.pending.find((s) => s.id === id))
-const kg = (n: number) => `${Math.round(n).toLocaleString('es-AR')} kg`
 
 const stats = computed(() => {
   const s = summary.value
@@ -45,7 +45,11 @@ const stats = computed(() => {
       diff: signed(time, formatClock(Math.abs(time) * 1000)),
     },
     { label: 'Series', value: String(s.setCount), diff: signed(sets, String(Math.abs(sets))) },
-    { label: 'Volumen', value: kg(s.volumeKg), diff: signed(volume, kg(Math.abs(volume))) },
+    {
+      label: 'Volumen',
+      value: formatKg(s.volumeKg),
+      diff: signed(volume, formatKg(Math.abs(volume))),
+    },
   ]
 })
 const formatDate = (iso: string) =>

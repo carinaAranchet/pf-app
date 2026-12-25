@@ -76,6 +76,7 @@ export async function listSessions(
       id: workoutSessions.id,
       routineId: routines.id,
       routineName: routines.name,
+      routineDayId: routineDays.id,
       dayName: routineDays.name,
       startedAt: workoutSessions.startedAt,
       durationSeconds: workoutSessions.durationSeconds,

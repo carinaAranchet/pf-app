@@ -193,6 +193,22 @@ Cada fase termina **desplegada** y usable en el celular.
 - Gráficos de carga, frecuencia y adherencia (RF-075, RF-076). Peso y medidas opcionales (RF-072).
 - Dashboard: próxima sesión, "Entrenar hoy" y resumen semanal (RF-091 a RF-094).
 
+> **Estado:** lista en la rama `fase-5`, sin desplegar.
+>
+> - **Hecho:**
+>   - Inicio: el próximo día de la rutina, para empezarlo con un toque, y el resumen de la semana.
+>   - Progreso: días entrenados por semana, cumplimiento de la meta y evolución de la carga de cada ejercicio.
+>   - Peso y medidas opcionales, con gráfico, edición y borrado.
+>   - Los gráficos se recorren con el dedo o el teclado y tienen una tabla con los mismos datos. Lo ya cargado se ve sin conexión.
+> - **Decisiones:**
+>   - No hay calendario: el próximo entrenamiento es el día que sigue al último realizado, en el orden de la rutina.
+>   - La adherencia compara los días entrenados con la meta actual del perfil, en las últimas 12 semanas. No cuenta la semana en curso ni la primera si empezó por la mitad, y entrenar de más una semana no compensa otra.
+>   - La carga de una sesión es su mejor serie: por peso o, si el ejercicio nunca usó peso, por repeticiones o tiempo.
+>   - El peso y las medidas son datos de salud: requieren consentimiento y se borran al retirarlo. El último peso registrado es el del perfil.
+>   - Los cálculos están en `packages/shared/src/progress.ts`, para que el asistente use los mismos (`getProgressMetrics`).
+> - **Pendiente:**
+>   - El estado de los objetivos en Inicio (RF-093), que llega con los objetivos en la fase 7.
+
 ### Fase 6 — Asistente IA (2–3 semanas)
 
 - Chat con streaming SSE desde Hono (`streamSSE`).

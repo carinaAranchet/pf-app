@@ -12,6 +12,7 @@ import ChoiceCard from '@/components/ChoiceCard.vue'
 import SubPageHeader from '@/components/SubPageHeader.vue'
 import TextField from '@/components/TextField.vue'
 import { ApiError } from '@/lib/api'
+import { toNumber } from '@/lib/format'
 import { useProfileStore } from '@/stores/profile'
 
 const store = useProfileStore()
@@ -35,9 +36,6 @@ onMounted(async () => {
   weight.value = p.weightKg?.toString() ?? ''
   activity.value = p.activityLevel
 })
-
-/** "" → null; "72,5" → 72.5 */
-const toNumber = (v: string) => (v.trim() ? Number(v.replace(',', '.')) : null)
 
 async function save() {
   error.value = ''

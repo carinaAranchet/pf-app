@@ -57,6 +57,20 @@
       "when": 1798158803319,
       "tag": "0007_sessions_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798160220593,
+      "tag": "0008_measurements",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798160222039,
+      "tag": "0009_measurements_rls",
+      "breakpoints": true
     }
   ]
 }

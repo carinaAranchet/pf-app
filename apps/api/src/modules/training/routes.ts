@@ -26,6 +26,7 @@ export const trainingRoutes = new Hono<AppEnv>()
         c.get('db'),
         c.get('user').id,
         requireUuid(c.req.param('id')),
+        c.req.query('full') === '1',
       ),
     }),
   )

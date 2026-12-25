@@ -63,6 +63,7 @@ export interface SessionSummary {
   id: string
   routineId: string
   routineName: string
+  routineDayId: string
   dayName: string
   startedAt: string
   durationSeconds: number
