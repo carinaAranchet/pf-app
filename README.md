@@ -38,6 +38,6 @@ pnpm db:seed     # carga o actualiza el catálogo de ejercicios
 | 1 — Esqueleto que camina | ✅ Desplegada                                                            |
 | 2 — Perfil y catálogo    | ✅ Desplegada (faltan los videos y la revisión profesional del catálogo) |
 | 3 — Rutinas              | ✅ En `main` (falta la revisión profesional de las plantillas)           |
-| 4 — Sesión y offline     | Lista en la rama `fase-4`, sin desplegar                                 |
+| 4 — Sesión y offline     | ✅ En `main` (falta probar en celulares reales)                          |
 
 El detalle de cada fase está en el [plan de implementación](docs/PLAN_IMPLEMENTACION.md#4-fases-de-desarrollo).

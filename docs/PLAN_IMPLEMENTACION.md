@@ -169,7 +169,7 @@ Cada fase termina **desplegada** y usable en el celular.
 - Offline: Dexie guarda las series con UUID generado en el cliente. Al volver la conexión, la sincronización es idempotente (`PUT` por UUID) y nada se duplica.
 - Resumen final con volumen y comparación con la sesión anterior.
 
-> **Estado:** lista en la rama `fase-4`, sin desplegar.
+> **Estado:** en `main`.
 >
 > - **Hecho:**
 >   - Sesión activa: serie precargada que se registra con un toque, descanso, pausa, técnica, historial de cargas, sustituir y omitir.
