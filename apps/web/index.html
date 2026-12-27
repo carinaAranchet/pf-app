@@ -6,15 +6,7 @@
     <meta name="theme-color" content="#0b7a5f" />
     <meta name="description" content="Planificá, registrá y seguí tus entrenamientos." />
     <title>PF — Entrenamiento</title>
-    <script>
-      // Aplica el tema antes de pintar para evitar el parpadeo claro/oscuro.
-      ;(function () {
-        var t = localStorage.getItem('theme') || 'system'
-        var dark =
-          t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.classList.toggle('dark', dark)
-      })()
-    </script>
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="app"></div>

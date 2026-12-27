@@ -10,6 +10,8 @@ export interface Bindings {
   AI_MODEL: string
   /** Clave para los avisos push (`pnpm --filter @pf/api vapid`). Sin ella, solo quedan en la app. */
   VAPID_PRIVATE_KEY?: string
+  /** Proyecto de Sentry que recibe los errores. Sin él, quedan solo en Workers Logs. */
+  SENTRY_DSN?: string
 }
 
 export interface Variables {

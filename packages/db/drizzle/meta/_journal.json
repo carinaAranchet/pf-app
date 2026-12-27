@@ -99,6 +99,13 @@
       "when": 1798387059656,
       "tag": "0013_goals_nutrition_reminders_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798388872094,
+      "tag": "0014_terms",
+      "breakpoints": true
     }
   ]
 }

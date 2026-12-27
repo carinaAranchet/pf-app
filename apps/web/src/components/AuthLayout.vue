@@ -3,7 +3,7 @@ defineProps<{ title: string; subtitle?: string }>()
 </script>
 
 <template>
-  <main class="flex min-h-dvh flex-col justify-center px-6 py-10">
+  <div class="flex min-h-dvh flex-col justify-center px-6 py-10">
     <div class="mb-8 flex flex-col items-center gap-4 text-center">
       <img src="/logo.svg" alt="" class="size-16" />
       <div>
@@ -15,5 +15,5 @@ defineProps<{ title: string; subtitle?: string }>()
     <div class="mt-8 text-center text-sm text-stone-600 dark:text-stone-400">
       <slot name="footer" />
     </div>
-  </main>
+  </div>
 </template>

@@ -22,6 +22,7 @@ export function toProfile(row: ProfileRow): Profile {
     trainingGoal: row.trainingGoal,
     daysPerWeek: row.daysPerWeek,
     sessionMinutes: row.sessionMinutes,
+    termsVersion: row.termsVersion,
     healthDataConsentAt: row.healthDataConsentAt,
     onboardingCompletedAt: row.onboardingCompletedAt,
     createdAt: row.createdAt,
@@ -64,6 +65,16 @@ export async function setEquipment(db: Db, userId: string, equipment: Equipment[
   await repo.ensureProfile(db, userId)
   await repo.replaceEquipment(db, userId, equipment)
   return repo.listEquipment(db, userId)
+}
+
+export async function acceptTerms(db: Db, userId: string, version: string) {
+  await repo.ensureProfile(db, userId)
+  return toProfile(
+    await repo.updateProfile(db, userId, {
+      termsVersion: version,
+      termsAcceptedAt: new Date().toISOString(),
+    }),
+  )
 }
 
 export async function completeOnboarding(db: Db, userId: string) {

@@ -18,6 +18,7 @@ import {
 } from '@pf/shared'
 import { HTTPException } from 'hono/http-exception'
 import { localDay as toLocalDay, toIso } from '../../lib/dates'
+import { safeError } from '../../lib/errors'
 import * as catalog from '../catalog/service'
 import * as goals from '../goals/service'
 import * as nutrition from '../nutrition/service'
@@ -174,7 +175,7 @@ export async function startChat(db: Db, userId: string, provider: AiProvider, in
     try {
       yield* respond()
     } catch (e) {
-      console.error('[asistente]', e)
+      console.error('[asistente]', safeError(e))
       if (!reply) await repo.releaseMessage(db, userId, usageDate)
       yield {
         type: 'error',

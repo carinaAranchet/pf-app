@@ -138,7 +138,8 @@ const remove = () =>
         :to="`/rutinas/${routine.id}/historial`"
         class="flex min-h-12 items-center gap-3 font-medium"
       >
-        <History class="size-5 text-stone-500" aria-hidden="true" /> Historial de cambios
+        <History class="size-5 text-stone-500 dark:text-stone-400" aria-hidden="true" /> Historial
+        de cambios
       </RouterLink>
       <button
         type="button"
@@ -146,7 +147,7 @@ const remove = () =>
         :disabled="!!busy"
         @click="duplicate"
       >
-        <Copy class="size-5 text-stone-500" aria-hidden="true" />
+        <Copy class="size-5 text-stone-500 dark:text-stone-400" aria-hidden="true" />
         {{ busy === 'duplicate' ? 'Duplicando…' : 'Duplicar' }}
       </button>
       <button

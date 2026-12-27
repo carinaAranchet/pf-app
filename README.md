@@ -5,6 +5,7 @@ Aplicación de entrenamiento personalizado con IA: rutinas, registro de sesiones
 - Especificación funcional: [`Especificacion_funcional_app_entrenamiento_IA.pdf`](Especificacion_funcional_app_entrenamiento_IA.pdf)
 - Plan de implementación: [`docs/PLAN_IMPLEMENTACION.md`](docs/PLAN_IMPLEMENTACION.md)
 - Puesta en marcha (cuentas, secretos, despliegue): [`docs/SETUP.md`](docs/SETUP.md)
+- Pruebas con usuarios y lista previa al lanzamiento: [`docs/PRUEBA_USUARIOS.md`](docs/PRUEBA_USUARIOS.md)
 
 ## Stack
 
@@ -41,6 +42,7 @@ pnpm db:seed     # carga o actualiza el catálogo de ejercicios
 | 4 — Sesión y offline     | ✅ En `main` (falta probar en celulares reales)                          |
 | 5 — Progreso y dashboard | ✅ En `main`                                                             |
 | 6 — Asistente IA         | ✅ En `main`                                                             |
-| 7 — Objetivos y avisos   | 🔶 Lista en `fase-7`, sin desplegar                                      |
+| 7 — Objetivos y avisos   | ✅ En `main` (falta probar los avisos en celulares reales)               |
+| 8 — Pulido y lanzamiento | 🔶 Lista en `fase-8`, sin desplegar (faltan las pruebas con usuarios)    |
 
 El detalle de cada fase está en el [plan de implementación](docs/PLAN_IMPLEMENTACION.md#4-fases-de-desarrollo).

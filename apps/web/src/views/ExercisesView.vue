@@ -71,7 +71,7 @@ function reset() {
       <button
         v-if="filters.query"
         type="button"
-        class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-stone-500"
+        class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-stone-500 dark:text-stone-400"
         aria-label="Borrar búsqueda"
         @click="filters.query = ''"
       >

@@ -74,7 +74,7 @@ watch(slug, load, { immediate: true })
 
   <article v-else class="flex flex-col gap-6 px-5 pb-10">
     <ExerciseMedia :media-key="exercise.mediaKey" :name="exercise.name" />
-    <p v-if="exercise.mediaCredit" class="-mt-4 text-xs text-stone-500">
+    <p v-if="exercise.mediaCredit" class="-mt-4 text-xs text-stone-500 dark:text-stone-400">
       {{ exercise.mediaCredit }}
     </p>
 

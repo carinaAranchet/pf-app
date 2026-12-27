@@ -184,6 +184,30 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Lesiones y restricciones' },
   },
   {
+    path: '/perfil/cuenta',
+    name: 'account',
+    component: () => import('@/views/profile/ProfileAccountView.vue'),
+    meta: { title: 'Cuenta y privacidad' },
+  },
+  {
+    path: '/aceptar',
+    name: 'accept-terms',
+    component: () => import('@/views/legal/AcceptTermsView.vue'),
+    meta: { title: 'Términos de uso', fullscreen: true },
+  },
+  {
+    path: '/terminos',
+    name: 'terms',
+    component: () => import('@/views/legal/LegalView.vue'),
+    meta: { title: 'Términos de uso', public: true },
+  },
+  {
+    path: '/privacidad',
+    name: 'privacy',
+    component: () => import('@/views/legal/LegalView.vue'),
+    meta: { title: 'Política de privacidad', public: true },
+  },
+  {
     path: '/instalar',
     name: 'install',
     component: () => import('@/views/InstallView.vue'),
@@ -232,16 +256,22 @@ router.beforeEach(async (to) => {
   if (!auth.isAuthenticated)
     return { name: 'login', query: to.fullPath !== '/' ? { r: to.fullPath } : {} }
 
-  // La primera vez, mostrar el onboarding. Si la API no responde, no bloquear la navegación.
-  if (to.name !== 'onboarding') {
-    const profile = useProfileStore()
-    try {
-      await profile.load()
-      if (profile.needsOnboarding) return { name: 'onboarding' }
-    } catch {
-      // sin conexión: seguir
-    }
+  // La primera vez, aceptar los términos y hacer el onboarding. Si la API no responde, no bloquear
+  // la navegación.
+  const profile = useProfileStore()
+  try {
+    await profile.load()
+  } catch {
+    return true // sin conexión: seguir
   }
+  // Un entrenamiento en curso no se interrumpe, y sin conexión no se podrían aceptar.
+  const training = to.name === 'workout' || to.name === 'workout-summary'
+  if (profile.needsTerms && navigator.onLine && !training) {
+    if (to.name === 'accept-terms') return true
+    return { name: 'accept-terms', query: to.fullPath !== '/' ? { r: to.fullPath } : {} }
+  }
+  if (to.name === 'accept-terms') return { name: 'home' }
+  if (to.name !== 'onboarding' && profile.needsOnboarding) return { name: 'onboarding' }
   return true
 })
 

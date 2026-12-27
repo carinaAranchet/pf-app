@@ -1,7 +1,9 @@
 import type { Session } from '@supabase/supabase-js'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { clearCache, setLocalUser } from '@/lib/offline-db'
+import { api, ApiError } from '@/lib/api'
+import { authErrorMessage } from '@/lib/auth-errors'
+import { clearCache, db, setLocalUser } from '@/lib/offline-db'
 import { disablePush } from '@/lib/push'
 import { readStoredSession, supabase } from '@/lib/supabase'
 import { useAssistantStore } from './assistant'
@@ -53,6 +55,28 @@ export const useAuthStore = defineStore('auth', () => {
     const training = useTrainingStore()
     // Lo que no se pueda enviar queda en el dispositivo hasta que vuelva a ingresar.
     await training.sync()
+    await leaveDevice()
+  }
+
+  /** Pide la contraseña de nuevo: un celular desbloqueado no alcanza para borrar la cuenta. */
+  async function deleteAccount(password: string) {
+    const { id, email } = user.value!
+    const { error } = await supabase.auth.signInWithPassword({ email: email!, password })
+    if (error) {
+      const wrong = error.code === 'invalid_credentials'
+      throw new ApiError(400, wrong ? 'La contraseña no es correcta.' : authErrorMessage(error))
+    }
+    await api<void>('/v1/account', { method: 'DELETE' })
+    await db.sessions
+      .where('userId')
+      .equals(id)
+      .delete()
+      .catch(() => {})
+    await leaveDevice()
+  }
+
+  async function leaveDevice() {
+    const training = useTrainingStore()
     // Los avisos de esta cuenta no tienen que seguir llegando a este dispositivo.
     await Promise.race([
       disablePush().catch(() => {}),
@@ -70,5 +94,5 @@ export const useAuthStore = defineStore('auth', () => {
     training.clear()
   }
 
-  return { session, user, ready, recovering, isAuthenticated, init, signOut }
+  return { session, user, ready, recovering, isAuthenticated, init, signOut, deleteAccount }
 })

@@ -1,7 +1,5 @@
-import { z } from 'zod'
-
-// Mensajes de validación en español para frontend y API.
-z.config(z.locales.es())
+// Primero: tiene que correr antes de que los demás módulos creen sus esquemas.
+import './zod-config'
 
 export * from './restrictions'
 export * from './catalog'
@@ -11,6 +9,7 @@ export * from './routine-templates'
 export * from './training'
 export * from './progress'
 export * from './goals'
+export * from './legal'
 export * from './nutrition'
 export * from './reminders'
 export * from './assistant'

@@ -80,6 +80,9 @@ export const profiles = pgTable('profiles', {
   trainingGoal: trainingGoal('training_goal'),
   daysPerWeek: smallint('days_per_week'),
   sessionMinutes: smallint('session_minutes'),
+  /** Versión aceptada de los términos y la política de privacidad (ver TERMS_VERSION). */
+  termsVersion: text('terms_version'),
+  termsAcceptedAt: timestamp('terms_accepted_at', { withTimezone: true, mode: 'string' }),
   healthDataConsentAt: timestamp('health_data_consent_at', { withTimezone: true, mode: 'string' }),
   onboardingCompletedAt: timestamp('onboarding_completed_at', {
     withTimezone: true,

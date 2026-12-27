@@ -30,7 +30,7 @@ const equipment = computed(() =>
         {{ MUSCLE_GROUP_LABELS[exercise.primaryMuscle] }} ·
         {{ DIFFICULTY_LABELS[exercise.difficulty] }}
       </p>
-      <p class="truncate text-xs text-stone-500 dark:text-stone-500">{{ equipment }}</p>
+      <p class="truncate text-xs text-stone-500 dark:text-stone-400">{{ equipment }}</p>
       <ConflictBadge class="mt-1" :conflicts="exercise.conflicts" />
     </div>
     <FavoriteButton

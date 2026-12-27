@@ -128,7 +128,7 @@ function removeEntry(date: string) {
     <template v-else>
       <section
         v-if="reached"
-        class="rounded-2xl bg-brand-50 p-5 text-brand-900 dark:bg-brand-950 dark:text-brand-100"
+        class="rounded-2xl bg-brand-50 p-5 text-brand-900 dark:bg-brand-950 dark:text-white"
       >
         <p class="mb-3 text-lg font-bold">¡Llegaste a tu meta!</p>
         <BaseButton block :loading="busy" @click="setStatus('completed')">

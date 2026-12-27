@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronRight, Target } from 'lucide-vue-next'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useAction } from '@/composables/useAction'
 import { useGoalsStore } from '@/stores/goals'
 import GoalCard from './GoalCard.vue'
@@ -17,7 +17,8 @@ const shown = computed(() =>
     .slice(0, SHOWN),
 )
 // Si falla, Inicio sigue sirviendo sin esta sección.
-onMounted(() => store.load().catch(() => {}))
+const failed = ref(false)
+onMounted(() => store.load().catch(() => (failed.value = true)))
 </script>
 
 <template>
@@ -61,4 +62,6 @@ onMounted(() => store.load().catch(() => {}))
       </span>
     </RouterLink>
   </section>
+  <!-- Reserva el lugar para que lo de abajo no salte al cargar. -->
+  <div v-else-if="!failed" class="h-21 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" />
 </template>

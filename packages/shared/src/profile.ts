@@ -52,6 +52,7 @@ export const profileSchema = z.object({
   trainingGoal: trainingGoalSchema.nullable(),
   daysPerWeek: z.number().int().nullable(),
   sessionMinutes: z.number().int().nullable(),
+  termsVersion: z.string().nullable(),
   healthDataConsentAt: z.string().nullable(),
   onboardingCompletedAt: z.string().nullable(),
   createdAt: z.string(),

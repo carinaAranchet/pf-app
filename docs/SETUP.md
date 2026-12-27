@@ -99,6 +99,9 @@ En _Settings → Secrets and variables → Actions_ del repositorio:
 | `API_URL`                  | `https://pf-api.<subdominio>.workers.dev`                                                 |
 | `ALLOWED_ORIGINS`          | La URL de Pages, por ejemplo `https://pf-app-xxx.pages.dev`                               |
 | `MEDIA_BASE_URL`           | Opcional. URL pública del bucket R2 con los videos de ejercicios                          |
+| `CONTACT_EMAIL`            | Opcional. Email de contacto que se muestra en los textos legales                          |
+| `RESPONSIBLE_NAME`         | Opcional. Nombre de quien responde por la app, para los textos legales                    |
+| `SENTRY_DSN`               | Opcional. DSN de Sentry (paso 5)                                                          |
 | `PAGES_PROJECT`            | `pf-app`                                                                                  |
 | `R2_BACKUP_BUCKET`         | `pf-backups`                                                                              |
 | `PG_MAJOR`                 | Versión de Postgres del proyecto (se ve en _Settings → Infrastructure_), por ejemplo `17` |
@@ -107,7 +110,12 @@ En _Settings → Secrets and variables → Actions_ del repositorio:
 
 Con eso, cada push a `main` corre los checks, migra la base y despliega la API y la web. El backup se ejecuta todas las noches, y también se puede correr a mano desde _Actions → Backup nocturno → Run workflow_.
 
-### Restaurar un backup
+## 5. Monitoreo
+
+- **Workers Logs:** ya está activo. Los errores de la API se ven en el panel de Cloudflare, en _Workers → pf-api → Logs_. No incluyen los datos cargados por los usuarios.
+- **Sentry (opcional):** crear un proyecto de tipo Vue en [sentry.io](https://sentry.io) (plan gratis) y cargar su DSN en la variable `SENTRY_DSN` de GitHub. Lo usan la web y la API desde el siguiente despliegue. Se envía el error y la ruta, sin usuario, email ni datos cargados. Con Sentry activo, la política de privacidad lo menciona.
+
+## Restaurar un backup
 
 ```bash
 aws s3 cp s3://pf-backups/db/AAAA-MM-DD.dump.gpg . --endpoint-url https://<account_id>.r2.cloudflarestorage.com

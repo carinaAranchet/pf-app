@@ -60,6 +60,8 @@ export function profileRow(overrides: Record<string, unknown> = {}) {
     trainingGoal: null,
     daysPerWeek: null,
     sessionMinutes: null,
+    termsVersion: null,
+    termsAcceptedAt: null,
     healthDataConsentAt: null,
     onboardingCompletedAt: null,
     createdAt: '2026-12-24T00:00:00.000Z',

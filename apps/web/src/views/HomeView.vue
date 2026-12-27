@@ -196,7 +196,7 @@ watch(
       <Sparkles class="size-8 shrink-0" aria-hidden="true" />
       <div>
         <p class="font-semibold">Preguntale al asistente</p>
-        <p class="text-sm text-brand-100">Ejercicios, técnica, recuperación y más.</p>
+        <p class="text-sm text-white">Ejercicios, técnica, recuperación y más.</p>
       </div>
     </RouterLink>
   </section>

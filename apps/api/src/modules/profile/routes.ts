@@ -1,4 +1,5 @@
 import {
+  acceptTermsSchema,
   createRestrictionSchema,
   updateEquipmentSchema,
   updateProfileSchema,
@@ -22,6 +23,11 @@ export const profileRoutes = new Hono<AppEnv>()
     return c.json({
       equipment: await service.setEquipment(c.get('db'), c.get('user').id, equipment),
     })
+  })
+
+  .post('/profile/terms', async (c) => {
+    const { version } = await parseJson(c, acceptTermsSchema)
+    return c.json(await service.acceptTerms(c.get('db'), c.get('user').id, version))
   })
 
   .post('/profile/onboarding-complete', async (c) =>

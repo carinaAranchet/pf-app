@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from '@pf/shared'
 import type {
   CreateRestrictionInput,
   Equipment,
@@ -20,6 +21,11 @@ export const useProfileStore = defineStore('profile', () => {
   const equipment = computed(() => me.value?.equipment ?? [])
   const restrictions = computed(() => me.value?.restrictions ?? [])
   const hasHealthConsent = computed(() => !!me.value?.profile.healthDataConsentAt)
+  /** `undefined`: copia guardada por una versión anterior de la app, no se sabe si aceptó. */
+  const needsTerms = computed(() => {
+    const accepted = me.value?.profile.termsVersion
+    return accepted !== undefined && accepted !== TERMS_VERSION
+  })
   const needsOnboarding = computed(() => !!me.value && !me.value.profile.onboardingCompletedAt)
 
   async function load(force = false): Promise<MeResponse> {
@@ -55,6 +61,11 @@ export const useProfileStore = defineStore('profile', () => {
 
   async function completeOnboarding() {
     setProfile(await api<Profile>('/v1/profile/onboarding-complete', { method: 'POST' }))
+  }
+
+  async function acceptTerms() {
+    const body = JSON.stringify({ version: TERMS_VERSION })
+    setProfile(await api<Profile>('/v1/profile/terms', { method: 'POST', body }))
   }
 
   async function giveHealthConsent() {
@@ -95,10 +106,12 @@ export const useProfileStore = defineStore('profile', () => {
     restrictions,
     hasHealthConsent,
     needsOnboarding,
+    needsTerms,
     load,
     updateProfile,
     setEquipment,
     completeOnboarding,
+    acceptTerms,
     giveHealthConsent,
     revokeHealthConsent,
     addRestriction,
