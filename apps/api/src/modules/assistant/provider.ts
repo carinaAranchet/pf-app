@@ -38,15 +38,16 @@ interface RawMessage {
 }
 interface RawToolCall {
   index?: number
-  id?: string
-  name?: string
+  id?: string | null
+  name?: string | null
   arguments?: unknown
-  function?: { name?: string; arguments?: unknown }
+  function?: { name?: string | null; arguments?: unknown }
 }
 
 /** Junta el texto y las llamadas a tools, que llegan repartidas en varios pedazos. */
 export class ChunkReader {
-  private calls = new Map<number, ToolCall>()
+  private calls: ToolCall[] = []
+  private current = new Map<number, ToolCall>()
 
   read(chunk: Chunk): string {
     const choice = chunk.choices?.[0]
@@ -54,20 +55,35 @@ export class ChunkReader {
       choice?.message ?? { content: chunk.response, tool_calls: chunk.tool_calls }
     for (const [i, raw] of (message.tool_calls ?? []).entries()) {
       const index = raw.index ?? i
-      const call = this.calls.get(index) ?? { id: '', name: '', arguments: '' }
+      let call = this.current.get(index)
+      // Gemma repite el índice en llamadas distintas: un id nuevo también es otra llamada.
+      if (!call || (raw.id && call.id && raw.id !== call.id)) {
+        call = { id: '', name: '', arguments: '' }
+        this.calls.push(call)
+        this.current.set(index, call)
+      }
       const args = raw.function?.arguments ?? raw.arguments ?? ''
       call.id ||= raw.id ?? ''
       call.name ||= raw.function?.name ?? raw.name ?? ''
       call.arguments += typeof args === 'string' ? args : JSON.stringify(args)
-      this.calls.set(index, call)
     }
     return typeof message.content === 'string' ? message.content : ''
   }
 
   toolCalls(): ToolCall[] {
-    return [...this.calls.values()]
+    return this.calls
       .filter((c) => c.name)
       .map((c) => ({ ...c, id: c.id || `call_${crypto.randomUUID().slice(0, 8)}` }))
+  }
+}
+
+/** El modelo rechaza la conversación entera si una llamada anterior tiene JSON inválido. */
+function validJson(text: string): string {
+  try {
+    JSON.parse(text)
+    return text
+  } catch {
+    return '{}'
   }
 }
 
@@ -85,12 +101,12 @@ function toWire(message: ModelMessage) {
     tool_calls: message.toolCalls.map((c) => ({
       id: c.id,
       type: 'function',
-      function: { name: c.name, arguments: c.arguments },
+      function: { name: c.name, arguments: validJson(c.arguments) },
     })),
   }
 }
 
-export function workersAi(ai: Ai, model: string): AiProvider {
+export function workersAi(ai: Ai, model: string, thinking = false): AiProvider {
   // Los tipos de Workers AI van detrás del catálogo de modelos: el nombre es configurable.
   const run = ai.run.bind(ai) as unknown as (model: string, input: unknown) => Promise<unknown>
   return {
@@ -102,6 +118,8 @@ export function workersAi(ai: Ai, model: string): AiProvider {
           ...(tools.length ? { tools: tools.map((t) => ({ type: 'function', function: t })) } : {}),
           max_tokens: MAX_TOKENS,
           temperature: 0.3,
+          // Razonar antes de responder duplica las neuronas y la espera.
+          chat_template_kwargs: { enable_thinking: thinking },
           stream: true,
         })
       } catch (e) {

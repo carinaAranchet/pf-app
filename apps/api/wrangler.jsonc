@@ -12,7 +12,8 @@
   // Workers AI. En desarrollo también usa la cuenta real (y su cuota): requiere `wrangler login`.
   "ai": { "binding": "AI" },
   "vars": {
-    "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    // Elegido con `pnpm eval:assistant`. Al cambiarlo, correr la prueba de nuevo.
+    "AI_MODEL": "@cf/zai-org/glm-4.7-flash",
     // Completar con la URL del proyecto Supabase (Settings → API).
     "SUPABASE_URL": "https://TU-PROYECTO.supabase.co",
     // Orígenes permitidos para CORS, separados por coma.

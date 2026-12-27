@@ -20,7 +20,7 @@ import * as profiles from '../profile/service'
 import * as routines from '../routines/service'
 import * as training from '../training/service'
 import { runAgent } from './agent'
-import { buildSystemPrompt, mentionedExercises } from './prompt'
+import { buildSystemPrompt, hideSlugs, mentionedExercises } from './prompt'
 import type { Draft } from './proposals'
 import { AiQuotaError, type AiProvider, type ModelMessage } from './provider'
 import * as repo from './repo'
@@ -128,12 +128,15 @@ export async function startChat(db: Db, userId: string, provider: AiProvider, in
             equipment: me.equipment,
             restrictions: me.restrictions,
             routine: context.tools.routine,
+            catalog: context.tools.catalog,
+            painful: context.tools.painful,
           }),
         },
         ...previous.slice(-CONTEXT_MESSAGES).map(toModelMessage),
         { role: 'user', content: input.message },
       ]
-      content = yield* runAgent(provider, messages, createTools(context.tools))
+      const answer = yield* runAgent(provider, messages, createTools(context.tools))
+      content = hideSlugs(answer, context.tools.catalog)
       if (!content && draft) content = 'Te preparé esta propuesta. Revisala y confirmá si te sirve.'
       if (!content) throw new Error('El modelo no devolvió texto')
       exercises = mentionedExercises(content, context.tools.catalog)
@@ -232,7 +235,7 @@ async function loadContext(
           hoy: today,
           diasEntrenadosEstaSemana: weeks.at(-1)?.days ?? 0,
           metaSemanal: goal,
-          cumplimientoDeLaMetaPorciento: goal ? adherence(weeks, goal) : null,
+          cumplimientoPromedioUltimas12SemanasPorciento: goal ? adherence(weeks, goal) : null,
           ultimosEntrenamientos: recent.map((s) => {
             const entries = effort.filter((e) => e.sessionId === s.id)
             const rpes = entries.flatMap((e) => e.rpe ?? [])

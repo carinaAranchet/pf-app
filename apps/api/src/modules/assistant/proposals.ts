@@ -54,7 +54,7 @@ function list(value: unknown, name: string): Args[] {
 function usableExercise(ctx: ProposalContext, slug: string): ExerciseSummary {
   const exercise = ctx.catalog.find((e) => e.slug === slug)
   if (!exercise) {
-    throw new ToolError(`"${slug}" no está en el catálogo. Buscá el slug con searchExercises.`)
+    throw new ToolError(`"${slug}" no está en el catálogo. Usá los de la lista de ejercicios.`)
   }
   if (exercise.conflicts.length) {
     throw new ToolError(
@@ -69,6 +69,9 @@ function usableExercise(ctx: ProposalContext, slug: string): ExerciseSummary {
   return exercise
 }
 
+/** Desde acá, las "repeticiones" de un ejercicio que se mide por tiempo son segundos. */
+const REPS_AS_SECONDS = 20
+
 /** Aplica sobre `base` solo los valores que indicó el modelo. */
 function planFrom(base: Plan, args: Args): Plan {
   const plan = { ...base }
@@ -78,6 +81,12 @@ function planFrom(base: Plan, args: Args): Plan {
   if (reps !== undefined && seconds !== undefined) {
     if (base.durationSeconds === null) seconds = undefined
     else reps = undefined
+  }
+  // Los modelos escriben "plancha 3 × 20–30" en repeticiones. "Dead bug 3 × 8–10" sí lo son.
+  const top = Math.max(reps ?? 0, number(args.repsMax) ?? 0)
+  if (reps !== undefined && base.durationSeconds !== null && top >= REPS_AS_SECONDS) {
+    seconds = top
+    reps = undefined
   }
   if (reps !== undefined) {
     plan.repsMin = reps

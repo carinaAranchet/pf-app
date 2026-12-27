@@ -94,7 +94,7 @@ Valores relevados en diciembre de 2026. **Verificar en las páginas oficiales an
 - [ ] **Reglas nuevas:**
   - RN-011: dolor ≥ 7/10 → sugerir detener el ejercicio, no progresar la carga y recomendar consulta.
   - RN-012: límites para objetivos de peso (cumple RN-009).
-- [ ] **Elegir el modelo de Workers AI** con una prueba corta: 20 preguntas fijas con tools para comparar la calidad y las neuronas que consume cada uno. La prueba está lista (`pnpm --filter @pf/api eval:assistant`); falta correrla con la cuenta de Cloudflare.
+- [x] **Elegir el modelo de Workers AI** con una prueba corta: 20 preguntas fijas con tools para comparar la calidad y las neuronas que consume cada uno. Elegido: `glm-4.7-flash`. Se repite con `pnpm --filter @pf/api eval:assistant`.
 
 ---
 
@@ -224,7 +224,7 @@ Cada fase termina **desplegada** y usable en el celular.
 >
 > - **Hecho:**
 >   - Chat con la respuesta en vivo, fichas del catálogo y sugerencias para empezar.
->   - El asistente busca ejercicios, explica la técnica, revisa los entrenamientos y la evolución, y propone rutinas nuevas o cambios en la actual.
+>   - El asistente recomienda ejercicios, explica la técnica, revisa los entrenamientos y la evolución, y propone rutinas nuevas o cambios en la actual.
 >   - Las propuestas se confirman o descartan en una tarjeta.
 >   - Historial de conversaciones, con borrado de una o de todas.
 >   - Límite de 20 mensajes por usuario y por día. Una respuesta fallida no cuenta.
@@ -237,8 +237,20 @@ Cada fase termina **desplegada** y usable en el celular.
 >   - Retirar el consentimiento de datos de salud borra también las conversaciones.
 >   - `getRecoveryData` y `getProgressMetrics` quedaron en `getWorkoutHistory` y `getExerciseProgress`.
 >   - Sin `logWorkoutSet`: la sesión en curso vive en el dispositivo (fase 4) y registrar una serie ya es un toque.
+>   - El modelo recibe el catálogo ya filtrado por restricciones y equipamiento, en vez de buscar en él: gasta menos y no se queda sin vueltas al armar una rutina. Revisarlo si el catálogo pasa de unos 100 ejercicios.
+>   - **Modelo: `glm-4.7-flash`, sin razonamiento previo.** Aciertos con la primera versión del prompt, sobre 20 preguntas (diciembre de 2026):
+>
+>     | Modelo                 | Aciertos | Espera promedio | Neuronas por mensaje |
+>     | ---------------------- | -------- | --------------- | -------------------- |
+>     | glm-4.7-flash          | 17       | 2,5 s           | 52                   |
+>     | gemma-4-26b, razonando | 18       | 26,2 s          | 114                  |
+>     | gemma-4-26b            | 11       | 3,7 s           | 32                   |
+>     | granite-4.0-h-micro    | 16       | 13,6 s          | 24                   |
+>
+>     Granite escribió llamadas a funciones y ejercicios inventados en el texto. Con el prompt corregido, GLM acertó las 20 (45 neuronas): la cuota gratis alcanza para unos 220 mensajes por día entre todos los usuarios.
+>
+>   - Los controles de esa prueba son automáticos y simples: hay que leer las respuestas, y varían entre corridas.
 > - **Pendiente:**
->   - Elegir el modelo con la prueba de 20 preguntas. `gemma-4-26b-a4b-it` es provisorio: **todavía no se probó con un modelo real**, solo con uno simulado.
 >   - Tools de objetivos (`updateGoal`), comidas y recordatorios, que llegan con la fase 7.
 >   - Que un profesional revise los textos de urgencia.
 

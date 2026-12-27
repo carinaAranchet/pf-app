@@ -1,7 +1,7 @@
 import type { ExerciseSummary, RoutineDetail } from '@pf/shared'
 import { describe, expect, it, vi } from 'vitest'
 import { runAgent, ToolError, type Tool } from '../src/modules/assistant/agent'
-import { mentionedExercises } from '../src/modules/assistant/prompt'
+import { buildSystemPrompt, hideSlugs, mentionedExercises } from '../src/modules/assistant/prompt'
 import { draftChanges, draftRoutine } from '../src/modules/assistant/proposals'
 import {
   AiQuotaError,
@@ -12,6 +12,7 @@ import {
   type ModelMessage,
 } from '../src/modules/assistant/provider'
 import { triage } from '../src/modules/assistant/safety'
+import { createTools } from '../src/modules/assistant/tools'
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const exercise = (n: number, slug: string, name: string, extra: Partial<ExerciseSummary> = {}) =>
@@ -63,6 +64,16 @@ const routine = {
 } as unknown as RoutineDetail
 
 describe('propuestas', () => {
+  it('una plancha de "20 a 30 repeticiones" se mide en segundos', () => {
+    const plan = (repsMin: number, repsMax: number) =>
+      draftRoutine(ctx, {
+        name: 'R',
+        days: [{ name: 'A', exercises: [{ slug: 'plancha', sets: 3, repsMin, repsMax }] }],
+      }).changes
+    expect(plan(20, 30)).toEqual(['A: Plancha (3 × 30 s)'])
+    expect(plan(8, 10)).toEqual(['A: Plancha (3 × 8–10)'])
+  })
+
   it('reemplaza un ejercicio sin tocar el resto ni trasladar el peso', () => {
     const draft = draftChanges(ctx, routine, {
       changes: [{ action: 'replace', day: 1, exercise: 'peso-muerto', newExercise: 'puente' }],
@@ -163,6 +174,43 @@ it('las fichas salen de los nombres del catálogo, sin confundir los parecidos',
   expect(slugs('Nada del catálogo')).toEqual([])
 })
 
+describe('contexto del modelo', () => {
+  it('separa los ejercicios incompatibles y marca los que dolieron', () => {
+    const prompt = buildSystemPrompt({
+      ...ctx,
+      today: '2026-12-27',
+      profile: {} as never,
+      restrictions: [],
+      routine,
+      painful: new Set([squat.id]),
+    })
+    const [available, incompatible] = prompt
+      .split('Ejercicios disponibles')[1]!
+      .split('INCOMPATIBLES')
+    expect(available).toContain(`[${squat.slug}]`)
+    expect(available).not.toContain(deadlift.name)
+    expect(incompatible).toContain(deadlift.name)
+    expect(prompt).toMatch(new RegExp(`\\[${squat.slug}\\].*DOLOR ALTO`))
+  })
+
+  it('el historial avisa del dolor alto antes que nada', async () => {
+    const run = (painful: Set<string>) =>
+      createTools({ ...ctx, painful, routine, getSessions: async () => ({ hoy: 'x' }) } as never)
+        .find((t) => t.name === 'getWorkoutHistory')!
+        .run({})
+    expect(JSON.stringify(await run(new Set([squat.id])))).toMatch(
+      new RegExp(`^{"IMPORTANTE":"[^"]*${squat.name}`),
+    )
+    expect(await run(new Set())).toEqual({ hoy: 'x' })
+  })
+
+  it('oculta los slugs copiados, no otros corchetes', () => {
+    expect(hideSlugs(`Hacé **Uno** [${squat.slug}] y [otra-cosa]`, ctx.catalog)).toBe(
+      'Hacé **Uno** y [otra-cosa]',
+    )
+  })
+})
+
 /** Modelo de mentira: una lista de eventos por vuelta. */
 function fakeProvider(rounds: ModelEvent[][]) {
   const seen: { messages: ModelMessage[]; tools: number }[] = []
@@ -250,6 +298,24 @@ describe('Workers AI', () => {
     expect(native.read({ response: 'hola' })).toBe('hola')
     native.read({ response: null, tool_calls: [{ name: 'buscar', arguments: { q: 1 } }] })
     expect(native.toolCalls()).toMatchObject([{ name: 'buscar', arguments: '{"q":1}' }])
+  })
+
+  it('separa las llamadas de Gemma, que repite el índice con otro id', () => {
+    const reader = new ChunkReader()
+    const delta = (id: string | null, name: string | null, args: string) =>
+      reader.read({
+        choices: [
+          { delta: { tool_calls: [{ index: 0, id, function: { name, arguments: args } }] } },
+        ],
+      })
+    delta('a', 'ficha', '')
+    delta(null, null, '{"slug":"dead-bug"}')
+    delta('b', 'ficha', '')
+    delta(null, null, '{"slug":"bird-dog"}')
+    expect(reader.toolCalls()).toEqual([
+      { id: 'a', name: 'ficha', arguments: '{"slug":"dead-bug"}' },
+      { id: 'b', name: 'ficha', arguments: '{"slug":"bird-dog"}' },
+    ])
   })
 
   it('lee el stream y distingue la cuota agotada', async () => {

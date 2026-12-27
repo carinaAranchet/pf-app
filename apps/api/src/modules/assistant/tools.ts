@@ -1,10 +1,6 @@
 import {
   EQUIPMENT_LABELS,
-  hasRequiredEquipment,
   loadTrend,
-  MODALITIES,
-  MUSCLE_GROUPS,
-  normalizeText,
   ROUTINE_BLOCKS,
   type ExerciseDetail,
   type ExerciseLog,
@@ -19,22 +15,24 @@ export interface ToolContext extends ProposalContext {
   localDay(iso: string): string
   getExercise(slug: string): Promise<ExerciseDetail>
   getHistory(exerciseId: string): Promise<ExerciseLog[]>
-  getSessions(): Promise<unknown>
+  getSessions(): Promise<object>
   /** Guarda la propuesta para mostrarla. Una nueva reemplaza a la anterior. */
   propose(draft: Draft): void
 }
 
-const SEARCH_LIMIT = 8
 const PROPOSED = {
   ok: true,
-  nota: 'El usuario ve la propuesta con los botones Confirmar y Descartar. Todavía NO se aplicó: explicala en una o dos frases y pedile que la revise.',
+  nota: 'El usuario ve la propuesta con los botones Confirmar y Descartar. Todavía NO se aplicó. Contala en una o dos frases, empezando con "Te propongo", y pedile que la confirme.',
 }
 
 const string = { type: 'string' }
 const integer = { type: 'integer' }
 const plan = {
   sets: integer,
-  repsMin: integer,
+  repsMin: {
+    type: 'integer',
+    description: 'No usar en ejercicios de sostener una posición, como las planchas: usar seconds',
+  },
   repsMax: integer,
   seconds: { type: 'integer', description: 'Por serie, si se mide por tiempo' },
   weightKg: { type: 'number' },
@@ -49,51 +47,11 @@ const object = (properties: Record<string, unknown>, required: string[] = []) =>
 export function createTools(ctx: ToolContext): Tool[] {
   const bySlug = (slug: unknown) => {
     const found = ctx.catalog.find((e) => e.slug === slug)
-    if (!found) throw new ToolError('No existe ese slug. Buscalo con searchExercises.')
+    if (!found) throw new ToolError('No existe ese slug. Usá los de la lista de ejercicios.')
     return found
   }
 
   const tools: Tool[] = [
-    {
-      name: 'searchExercises',
-      description:
-        'Busca en el catálogo ejercicios compatibles con las restricciones y el equipamiento del usuario.',
-      status: 'Buscando ejercicios…',
-      parameters: object({
-        query: { type: 'string', description: 'Parte del nombre' },
-        muscle: { type: 'string', enum: MUSCLE_GROUPS },
-        modality: { type: 'string', enum: MODALITIES },
-      }),
-      async run(args) {
-        const query = typeof args.query === 'string' ? normalizeText(args.query) : ''
-        const matches = ctx.catalog.filter(
-          (e) =>
-            (!query || normalizeText(e.name).includes(query)) &&
-            (!args.muscle ||
-              e.primaryMuscle === args.muscle ||
-              e.secondaryMuscles.includes(args.muscle as never)) &&
-            (!args.modality || e.modality === args.modality),
-        )
-        const compatible = matches.filter((e) => !e.conflicts.length)
-        const usable = compatible.filter((e) => hasRequiredEquipment(e.equipment, ctx.equipment))
-        // Primero los que trabajan ese músculo como principal.
-        usable.sort(
-          (a, b) =>
-            Number(b.primaryMuscle === args.muscle) - Number(a.primaryMuscle === args.muscle),
-        )
-        return {
-          ejercicios: usable.slice(0, SEARCH_LIMIT).map((e) => ({
-            slug: e.slug,
-            nombre: e.name,
-            musculo: e.primaryMuscle,
-            modalidad: e.modality,
-            dificultad: e.difficulty,
-          })),
-          descartadosPorRestricciones: matches.length - compatible.length,
-          descartadosPorEquipamiento: compatible.length - usable.length,
-        }
-      },
-    },
     {
       name: 'getExerciseDetails',
       description: 'Técnica, errores, precauciones y alternativas compatibles de un ejercicio.',
@@ -121,7 +79,16 @@ export function createTools(ctx: ToolContext): Tool[] {
         'Últimos entrenamientos, con esfuerzo, fatiga y dolor anotados, y cumplimiento de la meta semanal. Sirve para hablar de actividad y recuperación.',
       status: 'Revisando tus entrenamientos…',
       parameters: object({}),
-      run: () => ctx.getSessions(),
+      async run() {
+        const names = ctx.catalog.filter((e) => ctx.painful.has(e.id)).map((e) => e.name)
+        return {
+          // Va primero y en palabras: entre los números, el modelo puede pasarlo por alto (RN-011).
+          ...(names.length && {
+            IMPORTANTE: `Anotó dolor de 7 o más la última vez en: ${names.join(', ')}. Mencionalo y sugerí parar ese ejercicio y consultar a un profesional.`,
+          }),
+          ...(await ctx.getSessions()),
+        }
+      },
     },
     {
       name: 'getExerciseProgress',
@@ -145,8 +112,7 @@ export function createTools(ctx: ToolContext): Tool[] {
     },
     {
       name: 'proposeRoutine',
-      description:
-        'Propone una rutina nueva completa. Usá solo slugs obtenidos con searchExercises.',
+      description: 'Propone una rutina nueva completa. Usá solo slugs de la lista de ejercicios.',
       status: 'Armando la rutina…',
       parameters: object(
         {
