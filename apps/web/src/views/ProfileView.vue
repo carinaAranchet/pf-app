@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Dumbbell,
   HeartPulse,
+  ShieldCheck,
   LogOut,
   Monitor,
   Moon,
@@ -83,6 +84,12 @@ const sections = computed(() => {
       icon: AlarmClock,
       label: 'Recordatorios',
       summary: 'Avisos, silencio y descanso',
+    },
+    {
+      to: '/perfil/cuenta',
+      icon: ShieldCheck,
+      label: 'Cuenta y privacidad',
+      summary: 'Tus datos, términos y borrar la cuenta',
     },
     ...(isInstalled()
       ? []

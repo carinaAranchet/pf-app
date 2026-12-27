@@ -79,7 +79,7 @@ async function next(save: boolean) {
 </script>
 
 <template>
-  <main class="flex min-h-dvh flex-col">
+  <div class="flex min-h-dvh flex-col">
     <header
       class="sticky top-0 z-10 bg-stone-50/95 px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 backdrop-blur dark:bg-stone-950/95"
     >
@@ -147,5 +147,5 @@ async function next(save: boolean) {
         </BaseButton>
       </div>
     </footer>
-  </main>
+  </div>
 </template>

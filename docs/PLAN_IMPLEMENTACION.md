@@ -256,7 +256,7 @@ Cada fase termina **desplegada** y usable en el celular.
 - Registro de comidas en texto libre y de agua (RF-053, RF-054, RF-057, RF-058).
 - Recordatorios: el cron cada 5 min registra y envía los que corresponden. Respeta horarios y períodos de silencio (RF-081, RF-088 a RF-090).
 
-> **Estado:** lista en la rama `fase-7`, sin desplegar.
+> **Estado:** en `main`.
 >
 > - **Hecho:**
 >   - Objetivos de cinco tipos: hábito, peso en un ejercicio, cantidad de entrenamientos, peso o medidas y otra cosa. Con metas intermedias, evolución, pausa y cierre.
@@ -274,7 +274,6 @@ Cada fase termina **desplegada** y usable en el celular.
 >   - El recordatorio primero queda en la bandeja y después se envía: si el push falla, igual se ve en la app. Las notificaciones se borran a los 60 días.
 >   - En iPhone, los avisos push solo funcionan con la app instalada.
 > - **Pendiente:**
->   - Cargar el secreto `VAPID_PRIVATE_KEY` en producción (ver `docs/SETUP.md`). Sin él, los recordatorios se ven solo dentro de la app.
 >   - Probar los avisos en celulares reales.
 >   - Correr las preguntas nuevas del asistente con el modelo real.
 >   - Que un profesional revise los límites de los objetivos de peso.
@@ -284,6 +283,26 @@ Cada fase termina **desplegada** y usable en el celular.
 - Pruebas con 5–10 usuarios, accesibilidad y Lighthouse.
 - Exportar y borrar la cuenta, términos de uso y avisos de salud.
 - Monitoreo con Workers Logs y Sentry (plan gratis).
+
+> **Estado:** lista en la rama `fase-8`, sin desplegar.
+>
+> - **Hecho:**
+>   - Perfil → Cuenta y privacidad: descargar todos los datos y borrar la cuenta.
+>   - Términos, privacidad y aviso de salud, con aceptación y declaración de mayoría de edad.
+>   - Accesibilidad: revisión automática de 82 pantallas (claro y oscuro) sin problemas detectados. Lighthouse en Ingresar, Inicio y Ejercicios, con la compilación local: rendimiento 95–100, accesibilidad 100.
+>   - Cabeceras de seguridad, con una política de contenido (CSP) que bloquea scripts externos.
+>   - Sentry en la web y la API, apagado hasta cargar su DSN.
+>   - Logo nuevo, también en los íconos de la app instalada.
+>   - Guía para las pruebas con usuarios: `docs/PRUEBA_USUARIOS.md`.
+> - **Decisiones:**
+>   - Borrar la cuenta es inmediato y no se puede deshacer. Los backups conservan los datos hasta que vencen (30 días).
+>   - Si cambian los términos, se sube `TERMS_VERSION` (`packages/shared/src/legal.ts`) y la app vuelve a pedir la aceptación. Nunca interrumpe un entrenamiento ni el uso sin conexión.
+>   - Los errores se registran sin parámetros de las consultas, porque pueden incluir datos de salud.
+>   - La API envía los errores a Sentry con un pedido directo: el SDK aumentaba 40 % su tamaño.
+>   - `public/logo.svg` es un redibujo en vector de `pf_logo.jpeg`, y de él salen todos los íconos. La app conserva su paleta verde.
+> - **Pendiente:**
+>   - Las pruebas con usuarios y la lista previa al lanzamiento de `docs/PRUEBA_USUARIOS.md`.
+>   - Que un abogado revise los textos legales.
 
 **Total estimado: 4–5 meses a tiempo parcial-alto.**
 

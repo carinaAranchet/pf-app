@@ -68,6 +68,16 @@ async function submit() {
         {{ error }}
       </p>
       <BaseButton type="submit" block :loading="loading">Crear cuenta</BaseButton>
+      <p class="text-center text-sm text-stone-600 dark:text-stone-400">
+        Para mayores de 18 años. Leé los
+        <RouterLink to="/terminos" class="font-semibold text-brand-700 dark:text-brand-300"
+          >términos de uso</RouterLink
+        >
+        y la
+        <RouterLink to="/privacidad" class="font-semibold text-brand-700 dark:text-brand-300"
+          >política de privacidad</RouterLink
+        >.
+      </p>
     </form>
     <template #footer>
       ¿Ya tenés cuenta?

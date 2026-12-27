@@ -70,6 +70,7 @@ jobs:
           pnpm exec wrangler deploy
           --var SUPABASE_URL:${{ vars.SUPABASE_URL }}
           --var ALLOWED_ORIGINS:${{ vars.ALLOWED_ORIGINS }}
+          ${{ vars.SENTRY_DSN && format('--var SENTRY_DSN:{0}', vars.SENTRY_DSN) || '' }}
 
       - name: Build web
         run: pnpm --filter @pf/web build
@@ -78,6 +79,9 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           VITE_API_URL: ${{ vars.API_URL }}
           VITE_MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
+          VITE_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          VITE_RESPONSIBLE_NAME: ${{ vars.RESPONSIBLE_NAME }}
+          VITE_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
 
       - name: Desplegar web (Pages)
         working-directory: apps/api

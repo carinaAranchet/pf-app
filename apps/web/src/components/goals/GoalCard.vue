@@ -44,7 +44,7 @@ const note = computed(() => {
       :class="
         habit.doneToday
           ? 'border-brand-600 bg-brand-600 text-white'
-          : 'border-stone-300 text-stone-400 dark:border-stone-600 dark:text-stone-500'
+          : 'border-stone-300 text-stone-400 dark:border-stone-600 dark:text-stone-400'
       "
       @click="$emit('toggle')"
     >

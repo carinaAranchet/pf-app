@@ -36,8 +36,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto min-h-dvh max-w-lg" :class="showNav ? 'pb-24' : ''">
+  <main class="mx-auto min-h-dvh max-w-lg" :class="showNav ? 'pb-24' : ''">
     <RouterView />
-  </div>
+  </main>
   <BottomNav v-if="showNav" />
 </template>

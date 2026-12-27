@@ -38,6 +38,13 @@ async function submit() {
 <template>
   <AuthLayout title="¡Hola de nuevo!" subtitle="Ingresá para seguir entrenando.">
     <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
+      <p
+        v-if="$route.query.borrada"
+        class="rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800 dark:bg-brand-950 dark:text-brand-200"
+        role="status"
+      >
+        Tu cuenta y tus datos fueron borrados.
+      </p>
       <TextField v-model="email" label="Email" type="email" autocomplete="email" required />
       <TextField
         v-model="password"

@@ -129,7 +129,7 @@ const iconButton =
 </script>
 
 <template>
-  <main v-if="session && exercise" class="flex min-h-dvh flex-col">
+  <div v-if="session && exercise" class="flex min-h-dvh flex-col">
     <header class="px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)]">
       <div class="flex items-center gap-1">
         <button type="button" :class="iconButton" aria-label="Salir" @click="sheet = 'exit'">
@@ -218,7 +218,7 @@ const iconButton =
             last?.sets.length ? last.sets.map(formatSet).join(' · ') : 'sin registros'
           }}</span>
         </span>
-        <ArrowRight class="size-4 shrink-0 text-stone-500" aria-hidden="true" />
+        <ArrowRight class="size-4 shrink-0 text-stone-500 dark:text-stone-400" aria-hidden="true" />
       </button>
       <AlertBox v-if="isHighPain(last?.pain)" tone="warning" title="Ojo con este ejercicio">
         La última vez anotaste dolor {{ last?.pain }}/10. No subas la carga y pará si vuelve.
@@ -283,7 +283,7 @@ const iconButton =
           class="flex items-center gap-2 rounded-2xl bg-brand-900 p-2 pl-4 text-white"
         >
           <p class="flex-1">
-            <span class="block text-xs text-brand-100">Descanso</span>
+            <span class="block text-xs text-white">Descanso</span>
             <span class="text-3xl font-bold tabular-nums" role="timer">
               {{ formatClock(restMs) }}
             </span>
@@ -428,5 +428,5 @@ const iconButton =
         <BaseButton block variant="danger" @click="discard">Descartar entrenamiento</BaseButton>
       </div>
     </BottomSheet>
-  </main>
+  </div>
 </template>

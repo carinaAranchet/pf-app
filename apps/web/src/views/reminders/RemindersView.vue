@@ -98,9 +98,9 @@ function saveQuiet() {
           <button
             type="button"
             class="min-h-16 min-w-0 flex-1 px-4 py-3 text-left"
-            :aria-label="`Editar ${r.title}`"
             @click="editing = { reminder: r }"
           >
+            <span class="sr-only">Editar</span>
             <span class="block font-semibold wrap-anywhere">{{ r.title }}</span>
             <span class="block text-sm text-stone-600 dark:text-stone-400">
               {{ r.time }} · {{ formatDays(r.days) }}

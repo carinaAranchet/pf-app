@@ -69,14 +69,14 @@ const describedBy = computed(() =>
       />
       <span
         v-if="suffix"
-        class="pointer-events-none absolute inset-y-0 right-0 flex w-12 items-center justify-center text-stone-500"
+        class="pointer-events-none absolute inset-y-0 right-0 flex w-12 items-center justify-center text-stone-500 dark:text-stone-400"
         aria-hidden="true"
         >{{ suffix }}</span
       >
       <button
         v-if="type === 'password'"
         type="button"
-        class="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-stone-500"
+        class="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-stone-500 dark:text-stone-400"
         :aria-label="reveal ? 'Ocultar contraseña' : 'Mostrar contraseña'"
         @click="reveal = !reveal"
       >

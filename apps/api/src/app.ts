@@ -2,10 +2,13 @@ import type { HealthResponse } from '@pf/shared'
 import { Hono, type MiddlewareHandler } from 'hono'
 import { cors } from 'hono/cors'
 import { HTTPException } from 'hono/http-exception'
+import { routePath } from 'hono/route'
 import { secureHeaders } from 'hono/secure-headers'
 import type { AppEnv } from './env'
+import { reportError } from './lib/errors'
 import { requireAuth, type KeyResolver } from './middleware/auth'
 import { withDb } from './middleware/db'
+import { accountRoutes } from './modules/account/routes'
 import type { AiProvider } from './modules/assistant/provider'
 import { assistantRoutes } from './modules/assistant/routes'
 import { catalogRoutes } from './modules/catalog/routes'
@@ -48,6 +51,7 @@ export function createApp(options: AppOptions = {}) {
   v1.use('*', requireAuth(options.resolveKey))
   v1.use('*', options.dbMiddleware ?? withDb)
   v1.route('/', profileRoutes)
+  v1.route('/', accountRoutes)
   v1.route('/', catalogRoutes)
   v1.route('/', routineRoutes)
   v1.route('/', trainingRoutes)
@@ -61,7 +65,10 @@ export function createApp(options: AppOptions = {}) {
   app.notFound((c) => c.json({ error: 'No encontrado' }, 404))
   app.onError((err, c) => {
     if (err instanceof HTTPException) return c.json({ error: err.message }, err.status)
-    console.error(err)
+    // La ruta con sus parámetros sin reemplazar: no lleva identificadores.
+    const where = `${c.req.method} ${routePath(c, -1)}`
+    const report = reportError(err, where, c.env.SENTRY_DSN)
+    if (c.env.SENTRY_DSN) c.executionCtx.waitUntil(report)
     return c.json({ error: 'Error interno' }, 500)
   })
 

@@ -57,7 +57,7 @@ const formatDate = (iso: string) =>
 </script>
 
 <template>
-  <main v-if="session && summary" class="px-5 pt-[calc(env(safe-area-inset-top)+2rem)] pb-8">
+  <div v-if="session && summary" class="px-5 pt-[calc(env(safe-area-inset-top)+2rem)] pb-8">
     <div class="mb-6 text-center">
       <CircleCheck
         class="mx-auto mb-3 size-14 text-brand-600 dark:text-brand-400"
@@ -125,5 +125,5 @@ const formatDate = (iso: string) =>
     >
       Listo
     </RouterLink>
-  </main>
+  </div>
 </template>

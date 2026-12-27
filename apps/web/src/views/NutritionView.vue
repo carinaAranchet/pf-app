@@ -148,7 +148,10 @@ const arrowClass =
               </span>
               <span class="block whitespace-pre-line wrap-anywhere">{{ m.description }}</span>
             </span>
-            <Pencil class="size-5 shrink-0 text-stone-500" aria-label="Editar" />
+            <Pencil
+              class="size-5 shrink-0 text-stone-500 dark:text-stone-400"
+              aria-label="Editar"
+            />
           </button>
         </li>
       </ul>

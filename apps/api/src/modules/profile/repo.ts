@@ -13,6 +13,9 @@ import {
 } from '@pf/db'
 import type { CreateRestrictionInput, Equipment, UpdateProfileInput } from '@pf/shared'
 import { and, asc, eq, inArray } from 'drizzle-orm'
+import { HTTPException } from 'hono/http-exception'
+
+const FOREIGN_KEY_VIOLATION = '23503'
 
 export async function findProfile(db: Db, userId: string): Promise<ProfileRow | undefined> {
   const [row] = await db.select().from(profiles).where(eq(profiles.id, userId)).limit(1)
@@ -28,6 +31,13 @@ export async function ensureProfile(db: Db, userId: string): Promise<ProfileRow>
     .values({ id: userId })
     .onConflictDoNothing()
     .returning()
+    .catch((e: Error) => {
+      // El token sigue vigente un rato en otros dispositivos después de borrar la cuenta.
+      if ((e.cause as { code?: string } | undefined)?.code === FOREIGN_KEY_VIOLATION) {
+        throw new HTTPException(401, { message: 'Esta cuenta ya no existe.' })
+      }
+      throw e
+    })
   return created ?? (await findProfile(db, userId))!
 }
 
@@ -35,6 +45,8 @@ export async function updateProfile(
   db: Db,
   userId: string,
   input: UpdateProfileInput & {
+    termsVersion?: string
+    termsAcceptedAt?: string
     healthDataConsentAt?: string | null
     onboardingCompletedAt?: string | null
   },

@@ -18,7 +18,7 @@ export default defineConfig({
         description: 'Planificá, registrá y seguí tus entrenamientos.',
         lang: 'es-AR',
         theme_color: '#0b7a5f',
-        background_color: '#0f1513',
+        background_color: '#0c1322',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

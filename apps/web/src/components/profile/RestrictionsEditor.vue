@@ -122,7 +122,7 @@ function revoke() {
           </div>
           <button
             type="button"
-            class="flex size-11 shrink-0 items-center justify-center rounded-xl text-stone-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+            class="flex size-11 shrink-0 items-center justify-center rounded-xl text-stone-500 dark:text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
             :aria-label="`Borrar restricción de ${BODY_ZONE_LABELS[r.bodyZone]}`"
             :disabled="busy"
             @click="remove(r.id)"
@@ -194,7 +194,8 @@ function revoke() {
 
         <label class="flex flex-col gap-1.5">
           <span class="font-semibold"
-            >Notas <span class="font-normal text-stone-500">(opcional)</span></span
+            >Notas
+            <span class="font-normal text-stone-500 dark:text-stone-400">(opcional)</span></span
           >
           <textarea
             v-model="notes"

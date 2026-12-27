@@ -1,10 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0b7a5f"/>
-  <g fill="#ffffff">
-    <rect x="96" y="196" width="40" height="120" rx="14"/>
-    <rect x="146" y="166" width="44" height="180" rx="16"/>
-    <rect x="322" y="166" width="44" height="180" rx="16"/>
-    <rect x="376" y="196" width="40" height="120" rx="14"/>
-    <rect x="190" y="236" width="132" height="40" rx="12"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="265 265 494 494">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="353" y1="640" x2="640" y2="380">
+      <stop offset="0" stop-color="#0faadc"/>
+      <stop offset=".5" stop-color="#25c4a4"/>
+      <stop offset="1" stop-color="#2ee56e"/>
+    </linearGradient>
+    <linearGradient id="s" gradientUnits="userSpaceOnUse" x1="399" y1="0" x2="440" y2="0">
+      <stop offset="0" stop-color="#0c1322" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#0c1322" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="265" y="265" width="494" height="494" rx="95" fill="#0c1322"/>
+  <g fill="url(#g)">
+    <path d="M353 665V509A94 94 0 0 1 534 474L496 512A48 48 0 1 0 399 509V619A46 46 0 0 1 353 665Z"/>
+    <path d="M399 509A48 48 0 0 0 481 543L535 489Q563 461 601 461H657A46 46 0 0 1 611 507H601Q582 507 568 521L513.5 575.5A94 94 0 0 1 399 590Z"/>
+    <path d="M543 466V435A77 77 0 0 1 620 358H671A46 46 0 0 1 625 404H619A31 31 0 0 0 588 435V450Q562 453 543 466Z"/>
+    <path d="M543 563L588 522V581A46 46 0 0 1 543 627Z"/>
   </g>
+  <path d="M399 509A48 48 0 0 0 440 556V603A94 94 0 0 1 399 590Z" fill="url(#s)"/>
+  <path d="M543 563L588 522V541L543 583Z" fill="#0c1322" fill-opacity=".22"/>
 </svg>
