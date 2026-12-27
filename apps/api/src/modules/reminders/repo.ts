@@ -10,6 +10,8 @@ import {
 import type { PushSubscriptionInput, ReminderInput, ReminderSettings } from '@pf/shared'
 import { and, asc, count, desc, eq, gte, inArray, isNull, lt, lte, sql } from 'drizzle-orm'
 
+const DEVICES_PER_USER = 10
+
 type Conn = Db | Tx
 const owned = (userId: string, id: string) =>
   and(eq(reminders.id, id), eq(reminders.userId, userId))
@@ -162,6 +164,14 @@ export async function saveSubscription(db: Db, userId: string, input: PushSubscr
     .insert(pushSubscriptions)
     .values({ endpoint: input.endpoint, ...row })
     .onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: row })
+  // Quedan los más nuevos: sin tope, una sola cuenta podría acaparar los envíos del cron.
+  const old = db
+    .select({ endpoint: pushSubscriptions.endpoint })
+    .from(pushSubscriptions)
+    .where(eq(pushSubscriptions.userId, userId))
+    .orderBy(desc(pushSubscriptions.createdAt))
+    .offset(DEVICES_PER_USER)
+  await db.delete(pushSubscriptions).where(inArray(pushSubscriptions.endpoint, old))
 }
 
 export async function deleteSubscription(db: Db, userId: string, endpoint: string) {

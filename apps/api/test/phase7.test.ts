@@ -19,7 +19,7 @@ vi.mock('../src/middleware/auth', async (original) => ({
   ...(await original<object>()),
   requireAuth: () =>
     createMiddleware<AppEnv>(async (c, next) => {
-      c.set('user', { id: USER_ID, email: null })
+      c.set('user', { id: USER_ID, email: null, authenticatedAt: 0 })
       await next()
     }),
 }))

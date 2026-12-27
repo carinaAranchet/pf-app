@@ -13,10 +13,13 @@ import {
 } from '@pf/shared'
 import { HTTPException } from 'hono/http-exception'
 import { toIso } from '../../lib/dates'
+import { assertDailyLimit } from '../../lib/validate'
 import * as catalogRepo from '../catalog/repo'
 import { getExerciseSummaries } from '../catalog/service'
 import { ensureProfile } from '../profile/repo'
 import * as repo from './repo'
+
+const VERSIONS_PER_DAY = 100
 
 const notFound = () => new HTTPException(404, { message: 'No encontramos esa rutina.' })
 
@@ -110,6 +113,7 @@ export async function getRoutine(
 
 async function insertRoutine(db: Db, userId: string, name: string, days: RoutineDayInput[]) {
   await ensureProfile(db, userId)
+  assertDailyLimit(await repo.countRecentVersions(db, userId), VERSIONS_PER_DAY)
   const id = await repo.createRoutine(db, userId, name, days)
   if (id === 'limit') {
     throw new HTTPException(409, {
@@ -149,6 +153,7 @@ async function save(
   id: string,
   input: Parameters<typeof repo.saveRoutine>[3],
 ) {
+  if (input.days) assertDailyLimit(await repo.countRecentVersions(db, userId), VERSIONS_PER_DAY)
   const result = await repo.saveRoutine(db, userId, id, input)
   if (result === 'not_found') throw notFound()
   if (result === 'conflict') {

@@ -57,6 +57,10 @@ export const saveSessionSchema = z
     message: 'Registrá al menos una serie.',
     path: ['exercises'],
   })
+  .refine((s) => s.exercises.reduce((n, e) => n + e.sets.length, 0) <= 500, {
+    message: 'Son demasiadas series para una sesión.',
+    path: ['exercises'],
+  })
 export type SaveSessionInput = z.infer<typeof saveSessionSchema>
 
 export interface SessionSummary {

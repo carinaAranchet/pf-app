@@ -9,7 +9,7 @@ import {
   type Db,
 } from '@pf/db'
 import type { PerformedSet, SaveSessionInput, SessionSummary } from '@pf/shared'
-import { and, asc, desc, eq, exists, inArray, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, exists, gt, inArray, ne, sql } from 'drizzle-orm'
 
 /** Ítems planificados del día, o undefined si el día no es de una rutina del usuario. */
 export async function findDayItemIds(
@@ -27,6 +27,21 @@ export async function findDayItemIds(
     .where(and(eq(routineDays.id, dayId), eq(routines.userId, userId)))
   if (rows.length === 0) return undefined
   return new Set(rows.flatMap((r) => (r.itemId ? [r.itemId] : [])))
+}
+
+/** Otras sesiones guardadas en las últimas 24 horas. */
+export async function countRecentSessions(db: Db, userId: string, exceptId: string) {
+  const [row] = await db
+    .select({ n: count() })
+    .from(workoutSessions)
+    .where(
+      and(
+        eq(workoutSessions.userId, userId),
+        ne(workoutSessions.id, exceptId),
+        gt(workoutSessions.createdAt, sql`now() - interval '1 day'`),
+      ),
+    )
+  return row!.n
 }
 
 /** Crea o reemplaza la sesión completa. Devuelve false si el id pertenece a otro usuario. */

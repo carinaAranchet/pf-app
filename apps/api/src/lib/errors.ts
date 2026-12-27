@@ -56,3 +56,15 @@ export async function reportError(error: unknown, where: string, dsn?: string): 
     // Si Sentry no responde, el error ya quedó en los registros.
   }
 }
+
+/** Errores de Postgres que provoca un pedido mal armado, no una falla nuestra. */
+export function invalidData(error: Error): { status: 400 | 409; message: string } | null {
+  switch ((error.cause as { code?: string } | undefined)?.code) {
+    case '22021': // carácter nulo en un texto
+      return { status: 400, message: 'El texto tiene caracteres inválidos.' }
+    case '23505': // identificador repetido
+      return { status: 409, message: 'Ese dato ya existe.' }
+    default:
+      return null
+  }
+}

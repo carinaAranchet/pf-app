@@ -133,6 +133,7 @@ export async function sendPush(
   try {
     const res = await fetch(subscription.endpoint, {
       method: 'POST',
+      redirect: 'manual',
       headers: {
         Authorization: authorization,
         'Content-Encoding': 'aes128gcm',

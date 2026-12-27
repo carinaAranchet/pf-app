@@ -6,6 +6,8 @@ export interface Bindings {
   ALLOWED_ORIGINS: string
   DATABASE_URL: string
   AI: Ai
+  /** Pedidos por minuto de cada usuario. Falta en las pruebas. */
+  RATE_LIMITER?: RateLimit
   /** Modelo de Workers AI. Se elige con `pnpm --filter @pf/api eval:assistant`. */
   AI_MODEL: string
   /** Clave para los avisos push (`pnpm --filter @pf/api vapid`). Sin ella, solo quedan en la app. */

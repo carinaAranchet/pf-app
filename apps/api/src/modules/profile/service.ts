@@ -42,14 +42,14 @@ export function toRestriction(row: RestrictionRow): Restriction {
   }
 }
 
-export async function getMe(db: Db, user: AuthUser): Promise<MeResponse> {
+export async function getMe(db: Db, user: Pick<AuthUser, 'id' | 'email'>): Promise<MeResponse> {
   const profile = await repo.ensureProfile(db, user.id)
   const [equipment, restrictions] = await Promise.all([
     repo.listEquipment(db, user.id),
     repo.listRestrictions(db, user.id),
   ])
   return {
-    user,
+    user: { id: user.id, email: user.email },
     profile: toProfile(profile),
     equipment,
     restrictions: restrictions.map(toRestriction),
@@ -108,8 +108,15 @@ export async function assertHealthConsent(db: Db, userId: string) {
   }
 }
 
+const RESTRICTIONS_LIMIT = 50
+
 export async function addRestriction(db: Db, userId: string, input: CreateRestrictionInput) {
   await assertHealthConsent(db, userId)
+  if ((await repo.listRestrictions(db, userId)).length >= RESTRICTIONS_LIMIT) {
+    throw new HTTPException(409, {
+      message: `Podés tener hasta ${RESTRICTIONS_LIMIT} restricciones. Borrá alguna.`,
+    })
+  }
   return toRestriction(await repo.insertRestriction(db, userId, input))
 }
 

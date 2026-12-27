@@ -5,6 +5,7 @@ import * as repo from '../src/modules/routines/repo'
 import { setup, USER_ID, type TestContext } from './helpers'
 
 vi.mock('../src/modules/routines/repo', () => ({
+  countRecentVersions: vi.fn(),
   listRoutines: vi.fn(),
   findRoutine: vi.fn(),
   findVersion: vi.fn(),

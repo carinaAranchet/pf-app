@@ -63,6 +63,9 @@ export type Profile = z.infer<typeof profileSchema>
 // Se calcula al validar: en Workers, el reloj marca 1970 mientras se cargan los módulos.
 const currentYear = () => new Date().getFullYear()
 
+const NO_CHANGES = 'No hay cambios para guardar.'
+const hasChanges = (input: object) => Object.values(input).some((v) => v !== undefined)
+
 /** PATCH /v1/profile: todos los campos son opcionales; null borra el valor. */
 export const updateProfileSchema = z
   .object({
@@ -81,6 +84,7 @@ export const updateProfileSchema = z
     sessionMinutes: z.number().int().min(10).max(180).nullable(),
   })
   .partial()
+  .refine(hasChanges, NO_CHANGES)
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>
 
 export const updateEquipmentSchema = z.object({
@@ -107,7 +111,9 @@ export const createRestrictionSchema = z.object({
 })
 export type CreateRestrictionInput = z.infer<typeof createRestrictionSchema>
 
-export const updateRestrictionSchema = createRestrictionSchema.partial()
+export const updateRestrictionSchema = createRestrictionSchema
+  .partial()
+  .refine(hasChanges, NO_CHANGES)
 
 export const meResponseSchema = z.object({
   user: z.object({ id: z.uuid(), email: z.string().nullable() }),
