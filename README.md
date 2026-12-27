@@ -43,6 +43,6 @@ pnpm db:seed     # carga o actualiza el catálogo de ejercicios
 | 5 — Progreso y dashboard | ✅ En `main`                                                             |
 | 6 — Asistente IA         | ✅ En `main`                                                             |
 | 7 — Objetivos y avisos   | ✅ En `main` (falta probar los avisos en celulares reales)               |
-| 8 — Pulido y lanzamiento | 🔶 Lista en `fase-8`, sin desplegar (faltan las pruebas con usuarios)    |
+| 8 — Pulido y lanzamiento | ✅ En `main` (faltan las pruebas con usuarios)                           |
 
 El detalle de cada fase está en el [plan de implementación](docs/PLAN_IMPLEMENTACION.md#4-fases-de-desarrollo).

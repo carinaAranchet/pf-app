@@ -284,7 +284,7 @@ Cada fase termina **desplegada** y usable en el celular.
 - Exportar y borrar la cuenta, términos de uso y avisos de salud.
 - Monitoreo con Workers Logs y Sentry (plan gratis).
 
-> **Estado:** lista en la rama `fase-8`, sin desplegar.
+> **Estado:** en `main`.
 >
 > - **Hecho:**
 >   - Perfil → Cuenta y privacidad: descargar todos los datos y borrar la cuenta.

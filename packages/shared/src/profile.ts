@@ -60,7 +60,8 @@ export const profileSchema = z.object({
 })
 export type Profile = z.infer<typeof profileSchema>
 
-const currentYear = new Date().getFullYear()
+// Se calcula al validar: en Workers, el reloj marca 1970 mientras se cargan los módulos.
+const currentYear = () => new Date().getFullYear()
 
 /** PATCH /v1/profile: todos los campos son opcionales; null borra el valor. */
 export const updateProfileSchema = z
@@ -69,8 +70,8 @@ export const updateProfileSchema = z
     birthYear: z
       .number()
       .int()
-      .min(currentYear - 100)
-      .max(currentYear - 18, 'Por ahora la app es para mayores de 18 años.')
+      .refine((year) => year >= currentYear() - 100, 'Revisá el año de nacimiento.')
+      .refine((year) => year <= currentYear() - 18, 'Por ahora la app es para mayores de 18 años.')
       .nullable(),
     heightCm: z.number().min(100).max(250).nullable(),
     weightKg: z.number().min(30).max(300).nullable(),
