@@ -214,3 +214,24 @@ describe('envío de recordatorios', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('aviso de prueba', () => {
+  it('no manda nada a un dispositivo que no es del usuario', async () => {
+    vi.mocked(reminderRepo.listSubscriptions).mockResolvedValue([])
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const res = await app.request(
+      '/v1/push/test',
+      {
+        method: 'POST',
+        body: JSON.stringify({ endpoint: 'https://fcm.googleapis.com/ajeno' }),
+        headers: { 'Content-Type': 'application/json' },
+      },
+      env as never,
+    )
+    expect(await res.json()).toEqual({ result: 'gone' })
+    expect(reminderRepo.listSubscriptions).toHaveBeenCalledWith(expect.anything(), [USER_ID])
+    expect(fetchMock).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+})

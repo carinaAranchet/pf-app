@@ -5,10 +5,14 @@ import BaseButton from '@/components/BaseButton.vue'
 import FormError from '@/components/FormError.vue'
 import ToggleSwitch from '@/components/ToggleSwitch.vue'
 import { useAction } from '@/composables/useAction'
-import { disablePush, enablePush, pushState, type PushState } from '@/lib/push'
+import { disablePush, enablePush, pushState, testPush, type PushState } from '@/lib/push'
 
 /** Avisos en este dispositivo. Sin ellos, los recordatorios igual aparecen dentro de la app. */
-const props = defineProps<{ pushKey: string }>()
+const props = defineProps<{
+  pushKey: string
+  /** Solo si falta activarlos: para recordarlo en otras pantallas. */
+  onlyPending?: boolean
+}>()
 const state = ref<PushState | null>(null)
 const { busy, error, run } = useAction()
 
@@ -21,6 +25,22 @@ const enable = () =>
   run(async () => {
     state.value = await enablePush(props.pushKey)
   })
+const test = ref('')
+const sendTest = () =>
+  run(async () => {
+    test.value = ''
+    const result = await testPush()
+    if (result === 'ok') {
+      test.value =
+        'Enviado. Si no aparece en unos segundos, revisá que las notificaciones de la app (o del navegador) estén permitidas en los ajustes del celular y que no esté en No molestar.'
+    } else if (result === 'gone') {
+      await disablePush().catch(() => {})
+      state.value = await pushState()
+      test.value = 'Este celular ya no estaba registrado. Tocá Activar avisos de nuevo.'
+    } else {
+      error.value = 'El servicio de avisos lo rechazó. Desactivalos, activalos y probá de nuevo.'
+    }
+  })
 const disable = () =>
   run(async () => {
     try {
@@ -32,7 +52,7 @@ const disable = () =>
 </script>
 
 <template>
-  <div v-if="state">
+  <div v-if="state && !(onlyPending && state === 'on')">
     <div
       v-if="state === 'on' || state === 'off'"
       class="rounded-2xl bg-white p-5 shadow-sm dark:bg-stone-900"
@@ -59,6 +79,12 @@ const disable = () =>
       <BaseButton v-if="state === 'off'" class="mt-3" block :loading="busy" @click="enable">
         Activar avisos
       </BaseButton>
+      <BaseButton v-else class="mt-3" variant="secondary" block :loading="busy" @click="sendTest">
+        Enviar un aviso de prueba
+      </BaseButton>
+      <p v-if="test" class="mt-3 text-sm text-stone-700 dark:text-stone-300" role="status">
+        {{ test }}
+      </p>
     </div>
     <AlertBox v-else-if="state === 'install'" title="Para recibir avisos, instalá la app">
       En iPhone los avisos funcionan solo con la app en la pantalla de inicio.

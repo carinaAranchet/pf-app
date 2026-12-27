@@ -51,7 +51,7 @@ pnpm install
 
      Si se cambia, cada dispositivo tiene que volver a activar los avisos. Sin este secreto los recordatorios aparecen solo dentro de la app.
 3. **Web (Pages):** crear el proyecto una vez con `pnpm exec wrangler pages project create pf-app --production-branch=main`.
-4. **R2:** crear dos buckets, `pf-media` (videos del catálogo, desde la Fase 2) y `pf-backups`. En _R2 → Manage API tokens_, crear un token con permiso _Object Read & Write_ limitado a `pf-backups`.
+4. **R2:** activarlo en el panel y crear el bucket `pf-backups`. En _R2 → Manage API tokens_, crear un token con permiso _Object Read & Write_ limitado a `pf-backups`.
    - En `pf-backups`, agregar una regla de ciclo de vida que borre los objetos de más de 30 días.
 5. **Token para CI:** en _My Profile → API Tokens_, crear uno con los permisos _Workers Scripts: Edit_ y _Cloudflare Pages: Edit_. Si el despliegue de la API falla por permisos al usar Workers AI, agregar _Workers AI: Read_.
 
@@ -98,7 +98,6 @@ En _Settings → Secrets and variables → Actions_ del repositorio:
 | `SUPABASE_PUBLISHABLE_KEY` | La _publishable key_ de Supabase                                                          |
 | `API_URL`                  | `https://pf-api.<subdominio>.workers.dev`                                                 |
 | `ALLOWED_ORIGINS`          | La URL de Pages, por ejemplo `https://pf-app-xxx.pages.dev`                               |
-| `MEDIA_BASE_URL`           | Opcional. URL pública del bucket R2 con los videos de ejercicios                          |
 | `CONTACT_EMAIL`            | Opcional. Email de contacto que se muestra en los textos legales                          |
 | `RESPONSIBLE_NAME`         | Opcional. Nombre de quien responde por la app, para los textos legales                    |
 | `SENTRY_DSN`               | Opcional. DSN de Sentry (paso 5)                                                          |
