@@ -186,7 +186,7 @@ const iconButton =
     />
 
     <div
-      class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1"
+      class="-mx-5 no-scrollbar flex gap-2 overflow-x-auto px-5 pb-1"
       role="radiogroup"
       aria-label="Día de entrenamiento"
     >

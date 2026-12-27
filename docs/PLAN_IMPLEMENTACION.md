@@ -220,7 +220,7 @@ Cada fase termina **desplegada** y usable en el celular.
 - Límite diario de mensajes por usuario. Cuando se termina la cuota, se muestra un mensaje amable y el resto de la app sigue funcionando.
 - Tests de comportamiento con preguntas fijas sobre restricciones.
 
-> **Estado:** lista en la rama `fase-6`, sin desplegar.
+> **Estado:** en `main`.
 >
 > - **Hecho:**
 >   - Chat con la respuesta en vivo, fichas del catálogo y sugerencias para empezar.
