@@ -1,19 +1,26 @@
 <script setup lang="ts">
-import { Dumbbell } from 'lucide-vue-next'
-import { computed } from 'vue'
+import { Dumbbell, Pause, Play } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
 
 const props = withDefaults(
   defineProps<{ mediaKey: string | null; name: string; compact?: boolean }>(),
   { compact: false },
 )
 
-/** Los archivos están en public/media (ver su LEEME.md). */
-const src = computed(() => (props.mediaKey ? `/media/${props.mediaKey}` : null))
 /** Ilustración con la posición inicial a la izquierda y la final a la derecha. */
 const isSteps = computed(() => !!props.mediaKey?.includes('.pasos.'))
 const isVideo = computed(() => !!src.value && /\.(mp4|webm)$/i.test(src.value))
 const reducedMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+/** Animación en loop: se puede pausar y en las listas se ve su cuadro fijo. */
+const isAnimation = computed(() => !!props.mediaKey?.includes('.anim.'))
+const playing = ref(!reducedMotion)
+/** Los archivos están en public/media (ver su LEEME.md). */
+const src = computed(() => {
+  if (!props.mediaKey) return null
+  const still = isAnimation.value && (props.compact || !playing.value)
+  return `/media/${still ? props.mediaKey.replace('.anim.', '.quieta.') : props.mediaKey}`
+})
 </script>
 
 <template>
@@ -52,5 +59,14 @@ const reducedMotion =
       <Dumbbell :class="compact ? 'size-7' : 'size-12'" aria-hidden="true" />
       <span v-if="!compact" class="text-sm font-medium">Imagen próximamente</span>
     </div>
+    <button
+      v-if="isAnimation && !compact"
+      type="button"
+      class="absolute right-2 bottom-2 flex size-12 items-center justify-center rounded-full bg-stone-900/70 text-white"
+      :aria-label="playing ? 'Pausar la animación' : 'Reproducir la animación'"
+      @click="playing = !playing"
+    >
+      <component :is="playing ? Pause : Play" class="size-5" aria-hidden="true" />
+    </button>
   </div>
 </template>
