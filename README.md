@@ -40,6 +40,6 @@ pnpm db:seed     # carga o actualiza el catálogo de ejercicios
 | 3 — Rutinas              | ✅ En `main` (falta la revisión profesional de las plantillas)           |
 | 4 — Sesión y offline     | ✅ En `main` (falta probar en celulares reales)                          |
 | 5 — Progreso y dashboard | ✅ En `main`                                                             |
-| 6 — Asistente IA         | 🚧 En la rama `fase-6`, sin desplegar                                    |
+| 6 — Asistente IA         | ✅ En `main`                                                             |
 
 El detalle de cada fase está en el [plan de implementación](docs/PLAN_IMPLEMENTACION.md#4-fases-de-desarrollo).

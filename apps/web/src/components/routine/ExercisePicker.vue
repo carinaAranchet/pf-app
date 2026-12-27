@@ -94,7 +94,7 @@ const subtitle = (e: ExerciseSummary) =>
         />
       </label>
       <div
-        class="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1"
+        class="-mx-5 mt-3 no-scrollbar flex gap-2 overflow-x-auto px-5 pb-1"
         role="group"
         aria-label="Filtros"
       >

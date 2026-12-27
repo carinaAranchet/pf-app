@@ -80,7 +80,7 @@ function reset() {
     </label>
 
     <div
-      class="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1"
+      class="-mx-5 mt-3 no-scrollbar flex gap-2 overflow-x-auto px-5 pb-1"
       role="group"
       aria-label="Filtros rápidos"
     >
@@ -117,7 +117,7 @@ function reset() {
     </div>
 
     <div
-      class="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1"
+      class="-mx-5 mt-2 no-scrollbar flex gap-2 overflow-x-auto px-5 pb-1"
       role="radiogroup"
       aria-label="Grupo muscular"
     >
