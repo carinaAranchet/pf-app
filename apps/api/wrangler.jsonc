@@ -9,7 +9,10 @@
     // 06:00 UTC: mantenimiento diario (mantiene activo Supabase, limpieza).
     "crons": ["0 6 * * *"],
   },
+  // Workers AI. En desarrollo también usa la cuenta real (y su cuota): requiere `wrangler login`.
+  "ai": { "binding": "AI" },
   "vars": {
+    "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     // Completar con la URL del proyecto Supabase (Settings → API).
     "SUPABASE_URL": "https://TU-PROYECTO.supabase.co",
     // Orígenes permitidos para CORS, separados por coma.

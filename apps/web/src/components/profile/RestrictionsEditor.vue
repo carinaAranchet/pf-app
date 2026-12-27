@@ -83,7 +83,7 @@ function remove(id: string) {
 function revoke() {
   if (
     window.confirm(
-      'Vamos a borrar tus lesiones y restricciones, el dolor que anotaste al entrenar, tu peso y tus medidas. ¿Querés continuar?',
+      'Vamos a borrar tus lesiones y restricciones, el dolor que anotaste al entrenar, tu peso, tus medidas y las conversaciones con el asistente. ¿Querés continuar?',
     )
   ) {
     void run(() => store.revokeHealthConsent())

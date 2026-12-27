@@ -5,11 +5,16 @@ export interface Bindings {
   SUPABASE_URL: string
   ALLOWED_ORIGINS: string
   DATABASE_URL: string
+  AI: Ai
+  /** Modelo de Workers AI. Se elige con `pnpm --filter @pf/api eval:assistant`. */
+  AI_MODEL: string
 }
 
 export interface Variables {
   user: AuthUser
   db: Db
+  /** Trabajo que sigue después de responder (streaming): la conexión se cierra al terminar. */
+  background?: Promise<unknown>
 }
 
 export type AppEnv = { Bindings: Bindings; Variables: Variables }

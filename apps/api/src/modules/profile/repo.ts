@@ -1,4 +1,5 @@
 import {
+  aiConversations,
   bodyMeasurements,
   profiles,
   sessionExercises,
@@ -106,6 +107,8 @@ export async function deleteRestriction(db: Db, userId: string, id: string): Pro
 export async function revokeHealthConsent(db: Db, userId: string): Promise<ProfileRow> {
   return db.transaction(async (tx) => {
     await tx.delete(userRestrictions).where(eq(userRestrictions.userId, userId))
+    // Las conversaciones pueden mencionar lesiones o dolor.
+    await tx.delete(aiConversations).where(eq(aiConversations.userId, userId))
     await tx.delete(bodyMeasurements).where(eq(bodyMeasurements.userId, userId))
     await tx
       .update(sessionExercises)

@@ -1,5 +1,8 @@
 import {
   ACTIVITY_LEVELS,
+  ASSISTANT_ACTION_KINDS,
+  ASSISTANT_ACTION_STATUSES,
+  ASSISTANT_NOTICES,
   BODY_ZONES,
   DIFFICULTIES,
   EQUIPMENT,
@@ -18,6 +21,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgEnum,
   pgTable,
@@ -41,6 +45,10 @@ export const restrictionType = pgEnum('restriction_type', RESTRICTION_TYPES)
 export const restrictionSeverity = pgEnum('restriction_severity', RESTRICTION_SEVERITIES)
 export const restrictionSource = pgEnum('restriction_source', RESTRICTION_SOURCES)
 export const routineBlock = pgEnum('routine_block', ROUTINE_BLOCKS)
+export const aiRole = pgEnum('ai_role', ['user', 'assistant'])
+export const aiNotice = pgEnum('ai_notice', ASSISTANT_NOTICES)
+export const aiActionKind = pgEnum('ai_action_kind', ASSISTANT_ACTION_KINDS)
+export const aiActionStatus = pgEnum('ai_action_status', ASSISTANT_ACTION_STATUSES)
 
 const createdAt = () =>
   timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow()
@@ -350,6 +358,79 @@ export const bodyMeasurements = pgTable(
     thighCm: measure('thigh_cm'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.date] })],
+)
+
+/** Conversaciones con el asistente (RF-050). Borrarlas elimina también mensajes y propuestas. */
+export const aiConversations = pgTable(
+  'ai_conversations',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('ai_conversations_user_idx').on(t.userId, t.updatedAt)],
+)
+
+export const aiMessages = pgTable(
+  'ai_messages',
+  {
+    id: uuid('id').primaryKey(),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => aiConversations.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    role: aiRole('role').notNull(),
+    content: text('content').notNull(),
+    notice: aiNotice('notice'),
+    /** Fichas mostradas. Los conflictos se calculan al leer, con las restricciones de ese momento. */
+    exerciseSlugs: jsonb('exercise_slugs').$type<string[]>().notNull().default([]),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('ai_messages_position_idx').on(t.conversationId, t.position)],
+)
+
+/** Cambios propuestos por la IA. No se ejecutan hasta que el usuario confirma (RF-049, RN-005). */
+export const aiPendingActions = pgTable(
+  'ai_pending_actions',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    messageId: uuid('message_id')
+      .notNull()
+      .references(() => aiMessages.id, { onDelete: 'cascade' }),
+    kind: aiActionKind('kind').notNull(),
+    title: text('title').notNull(),
+    changes: jsonb('changes').$type<string[]>().notNull(),
+    payload: jsonb('payload').$type<unknown>().notNull(),
+    status: aiActionStatus('status').notNull().default('pending'),
+    routineId: uuid('routine_id').references(() => routines.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('ai_pending_actions_message_idx').on(t.messageId),
+    index('ai_pending_actions_user_idx').on(t.userId),
+    index('ai_pending_actions_routine_idx').on(t.routineId),
+  ],
+)
+
+/** Mensajes enviados por día (UTC, como la cuota de Workers AI). */
+export const aiUsageDaily = pgTable(
+  'ai_usage_daily',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    date: date('date', { mode: 'string' }).notNull(),
+    messages: integer('messages').notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.userId, t.date] })],
 )
