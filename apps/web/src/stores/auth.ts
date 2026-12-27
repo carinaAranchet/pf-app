@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { clearCache, setLocalUser } from '@/lib/offline-db'
 import { readStoredSession, supabase } from '@/lib/supabase'
+import { useAssistantStore } from './assistant'
 import { useCatalogStore } from './catalog'
 import { useProfileStore } from './profile'
 import { useRoutinesStore } from './routines'
@@ -53,6 +54,7 @@ export const useAuthStore = defineStore('auth', () => {
     await supabase.auth.signOut()
     session.value = null
     useProfileStore().reset()
+    useAssistantStore().clear()
     useCatalogStore().clear()
     useRoutinesStore().clear()
     training.clear()

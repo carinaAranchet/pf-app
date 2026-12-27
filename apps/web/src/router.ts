@@ -88,7 +88,13 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Ejercicio' },
   },
   {
-    path: '/asistente',
+    path: '/asistente/historial',
+    name: 'assistant-history',
+    component: () => import('@/views/assistant/AssistantHistoryView.vue'),
+    meta: { title: 'Conversaciones' },
+  },
+  {
+    path: '/asistente/:id?',
     name: 'assistant',
     component: () => import('@/views/AssistantView.vue'),
     meta: { title: 'Asistente' },

@@ -3,6 +3,7 @@ dist/
 dev-dist/
 coverage/
 .wrangler/
+apps/api/eval/results/
 *.local
 .env
 .env.*

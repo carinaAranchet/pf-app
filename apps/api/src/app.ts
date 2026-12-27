@@ -6,6 +6,8 @@ import { secureHeaders } from 'hono/secure-headers'
 import type { AppEnv } from './env'
 import { requireAuth, type KeyResolver } from './middleware/auth'
 import { withDb } from './middleware/db'
+import type { AiProvider } from './modules/assistant/provider'
+import { assistantRoutes } from './modules/assistant/routes'
 import { catalogRoutes } from './modules/catalog/routes'
 import { profileRoutes } from './modules/profile/routes'
 import { progressRoutes } from './modules/progress/routes'
@@ -17,6 +19,8 @@ export interface AppOptions {
   resolveKey?: KeyResolver
   /** Permite reemplazar la conexión a la base (tests). */
   dbMiddleware?: MiddlewareHandler<AppEnv>
+  /** Permite reemplazar el modelo de IA (tests). */
+  aiProvider?: AiProvider
 }
 
 export function createApp(options: AppOptions = {}) {
@@ -45,6 +49,7 @@ export function createApp(options: AppOptions = {}) {
   v1.route('/', routineRoutes)
   v1.route('/', trainingRoutes)
   v1.route('/', progressRoutes)
+  v1.route('/', assistantRoutes(options.aiProvider))
   app.route('/v1', v1)
 
   app.notFound((c) => c.json({ error: 'No encontrado' }, 404))

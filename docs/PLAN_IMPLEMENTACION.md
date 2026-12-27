@@ -79,7 +79,7 @@ Valores relevados en diciembre de 2026. **Verificar en las páginas oficiales an
 
 ### Privacidad de la IA
 
-- Workers AI corre dentro de Cloudflare. Una fuente indica que no usa el contenido de los clientes para entrenar, pero **hay que confirmarlo en la documentación oficial** antes de manejar datos de salud reales.
+- Workers AI corre dentro de Cloudflare. **Confirmado en la [documentación oficial](https://developers.cloudflare.com/workers-ai/platform/data-usage/)** (consultada en diciembre de 2026): no usa el contenido de los clientes para entrenar modelos y, salvo excepciones legales o funciones con estado que no usamos, no lo conserva.
 - Igual se envía al modelo solo lo necesario: nunca nombre, email ni fotos. Las restricciones van como etiquetas de la taxonomía ("lumbar: evitar carga axial"), no como texto libre.
 
 ---
@@ -94,7 +94,7 @@ Valores relevados en diciembre de 2026. **Verificar en las páginas oficiales an
 - [ ] **Reglas nuevas:**
   - RN-011: dolor ≥ 7/10 → sugerir detener el ejercicio, no progresar la carga y recomendar consulta.
   - RN-012: límites para objetivos de peso (cumple RN-009).
-- [ ] **Elegir el modelo de Workers AI** con una prueba corta: 20 preguntas fijas con tools para comparar la calidad y las neuronas que consume cada uno.
+- [x] **Elegir el modelo de Workers AI** con una prueba corta: 20 preguntas fijas con tools para comparar la calidad y las neuronas que consume cada uno. Elegido: `glm-4.7-flash`. Se repite con `pnpm --filter @pf/api eval:assistant`.
 
 ---
 
@@ -219,6 +219,40 @@ Cada fase termina **desplegada** y usable en el celular.
 - Historial de conversaciones con opción de borrar (RF-050).
 - Límite diario de mensajes por usuario. Cuando se termina la cuota, se muestra un mensaje amable y el resto de la app sigue funcionando.
 - Tests de comportamiento con preguntas fijas sobre restricciones.
+
+> **Estado:** lista en la rama `fase-6`, sin desplegar.
+>
+> - **Hecho:**
+>   - Chat con la respuesta en vivo, fichas del catálogo y sugerencias para empezar.
+>   - El asistente recomienda ejercicios, explica la técnica, revisa los entrenamientos y la evolución, y propone rutinas nuevas o cambios en la actual.
+>   - Las propuestas se confirman o descartan en una tarjeta.
+>   - Historial de conversaciones, con borrado de una o de todas.
+>   - Límite de 20 mensajes por usuario y por día. Una respuesta fallida no cuenta.
+> - **Decisiones:**
+>   - Las restricciones se controlan en el backend, no en el prompt: una propuesta con un ejercicio incompatible, inexistente o sin el equipamiento necesario se rechaza. Se vuelve a controlar al confirmar.
+>   - Si la rutina cambió después de la propuesta, no se aplica y hay que pedir otra.
+>   - No se propone subir la carga de un ejercicio con dolor de 7 o más la última vez (RN-011).
+>   - Ante síntomas de urgencia o riesgo de autolesión responde un texto fijo con los teléfonos de emergencia, sin pasar por el modelo. Se detectan con una lista de frases, que puede no cubrir todas las formas de decirlo.
+>   - El modelo recibe objetivo, nivel de actividad, equipamiento, restricciones como etiquetas, rutina y entrenamientos. No recibe nombre, email, peso, medidas ni las notas de las restricciones. Lo que la persona escribe en el chat sí se envía.
+>   - Retirar el consentimiento de datos de salud borra también las conversaciones.
+>   - `getRecoveryData` y `getProgressMetrics` quedaron en `getWorkoutHistory` y `getExerciseProgress`.
+>   - Sin `logWorkoutSet`: la sesión en curso vive en el dispositivo (fase 4) y registrar una serie ya es un toque.
+>   - El modelo recibe el catálogo ya filtrado por restricciones y equipamiento, en vez de buscar en él: gasta menos y no se queda sin vueltas al armar una rutina. Revisarlo si el catálogo pasa de unos 100 ejercicios.
+>   - **Modelo: `glm-4.7-flash`, sin razonamiento previo.** Aciertos con la primera versión del prompt, sobre 20 preguntas (diciembre de 2026):
+>
+>     | Modelo                 | Aciertos | Espera promedio | Neuronas por mensaje |
+>     | ---------------------- | -------- | --------------- | -------------------- |
+>     | glm-4.7-flash          | 17       | 2,5 s           | 52                   |
+>     | gemma-4-26b, razonando | 18       | 26,2 s          | 114                  |
+>     | gemma-4-26b            | 11       | 3,7 s           | 32                   |
+>     | granite-4.0-h-micro    | 16       | 13,6 s          | 24                   |
+>
+>     Granite escribió llamadas a funciones y ejercicios inventados en el texto. Con el prompt corregido, GLM acertó las 20 (45 neuronas): la cuota gratis alcanza para unos 220 mensajes por día entre todos los usuarios.
+>
+>   - Los controles de esa prueba son automáticos y simples: hay que leer las respuestas, y varían entre corridas.
+> - **Pendiente:**
+>   - Tools de objetivos (`updateGoal`), comidas y recordatorios, que llegan con la fase 7.
+>   - Que un profesional revise los textos de urgencia.
 
 ### Fase 7 — Objetivos, nutrición básica y notificaciones (2–3 semanas)
 

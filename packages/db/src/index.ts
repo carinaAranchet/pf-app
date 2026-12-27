@@ -4,6 +4,10 @@ import * as schema from './schema'
 
 export * as schema from './schema'
 export {
+  aiConversations,
+  aiMessages,
+  aiPendingActions,
+  aiUsageDaily,
   bodyMeasurements,
   exerciseAlternatives,
   exerciseContraindications,

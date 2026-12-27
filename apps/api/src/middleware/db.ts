@@ -9,6 +9,7 @@ export const withDb = createMiddleware<AppEnv>(async (c, next) => {
   try {
     await next()
   } finally {
-    c.executionCtx.waitUntil(close())
+    const background = Promise.resolve(c.get('background')).catch(() => {})
+    c.executionCtx.waitUntil(background.then(close))
   }
 })

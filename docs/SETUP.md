@@ -42,10 +42,11 @@ pnpm install
      pnpm exec wrangler secret put DATABASE_URL
      ```
    - Para desarrollo local: `cp .dev.vars.example .dev.vars` y completarlo.
+   - **Asistente:** usa Workers AI con el binding `AI`, que no necesita claves ni secretos. El modelo se elige en `AI_MODEL` (`apps/api/wrangler.jsonc`). El plan gratis incluye 10.000 neuronas por día para toda la cuenta, y se renuevan a las 21 h de Argentina.
 3. **Web (Pages):** crear el proyecto una vez con `pnpm exec wrangler pages project create pf-app --production-branch=main`.
 4. **R2:** crear dos buckets, `pf-media` (videos del catálogo, desde la Fase 2) y `pf-backups`. En _R2 → Manage API tokens_, crear un token con permiso _Object Read & Write_ limitado a `pf-backups`.
    - En `pf-backups`, agregar una regla de ciclo de vida que borre los objetos de más de 30 días.
-5. **Token para CI:** en _My Profile → API Tokens_, crear uno con los permisos _Workers Scripts: Edit_ y _Cloudflare Pages: Edit_.
+5. **Token para CI:** en _My Profile → API Tokens_, crear uno con los permisos _Workers Scripts: Edit_ y _Cloudflare Pages: Edit_. Si el despliegue de la API falla por permisos al usar Workers AI, agregar _Workers AI: Read_.
 
 ## 3. Desarrollo local
 
@@ -54,16 +55,19 @@ cp apps/web/.env.example apps/web/.env.local   # completar
 pnpm dev            # web en :5173 y API en :8787
 ```
 
+La API en local usa Workers AI de la cuenta real, también su cuota: hay que haber corrido `wrangler login` (paso 2.1).
+
 Comandos útiles:
 
-| Comando                     | Qué hace                                                     |
-| --------------------------- | ------------------------------------------------------------ |
-| `pnpm lint` / `pnpm format` | ESLint y Prettier                                            |
-| `pnpm typecheck`            | TypeScript en todo el monorepo                               |
-| `pnpm test`                 | Vitest en todos los paquetes                                 |
-| `pnpm db:generate`          | Genera una migración a partir de `packages/db/src/schema.ts` |
-| `pnpm db:migrate`           | Aplica las migraciones pendientes                            |
-| `pnpm db:seed`              | Carga o actualiza el catálogo de ejercicios (idempotente)    |
+| Comando                                | Qué hace                                                                                                                   |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint` / `pnpm format`            | ESLint y Prettier                                                                                                          |
+| `pnpm typecheck`                       | TypeScript en todo el monorepo                                                                                             |
+| `pnpm test`                            | Vitest en todos los paquetes                                                                                               |
+| `pnpm --filter @pf/api eval:assistant` | Compara modelos de IA con 20 preguntas fijas. **Consume la cuota diaria**; deja las respuestas en `apps/api/eval/results/` |
+| `pnpm db:generate`                     | Genera una migración a partir de `packages/db/src/schema.ts`                                                               |
+| `pnpm db:migrate`                      | Aplica las migraciones pendientes                                                                                          |
+| `pnpm db:seed`                         | Carga o actualiza el catálogo de ejercicios (idempotente)                                                                  |
 
 ## 4. GitHub (CI/CD y backups)
 
