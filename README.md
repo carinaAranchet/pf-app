@@ -6,6 +6,7 @@ Aplicación de entrenamiento personalizado con IA: rutinas, registro de sesiones
 - Plan de implementación: [`docs/PLAN_IMPLEMENTACION.md`](docs/PLAN_IMPLEMENTACION.md)
 - Puesta en marcha (cuentas, secretos, despliegue): [`docs/SETUP.md`](docs/SETUP.md)
 - Pruebas con usuarios y lista previa al lanzamiento: [`docs/PRUEBA_USUARIOS.md`](docs/PRUEBA_USUARIOS.md)
+- Seguridad: [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md)
 
 ## Stack
 

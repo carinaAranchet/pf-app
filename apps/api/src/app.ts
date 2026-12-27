@@ -5,9 +5,10 @@ import { HTTPException } from 'hono/http-exception'
 import { routePath } from 'hono/route'
 import { secureHeaders } from 'hono/secure-headers'
 import type { AppEnv } from './env'
-import { reportError } from './lib/errors'
+import { invalidData, reportError } from './lib/errors'
 import { requireAuth, type KeyResolver } from './middleware/auth'
 import { withDb } from './middleware/db'
+import { limitBody, limitRate } from './middleware/limits'
 import { accountRoutes } from './modules/account/routes'
 import type { AiProvider } from './modules/assistant/provider'
 import { assistantRoutes } from './modules/assistant/routes'
@@ -49,6 +50,8 @@ export function createApp(options: AppOptions = {}) {
 
   const v1 = new Hono<AppEnv>()
   v1.use('*', requireAuth(options.resolveKey))
+  v1.use('*', limitRate)
+  v1.use('*', limitBody)
   v1.use('*', options.dbMiddleware ?? withDb)
   v1.route('/', profileRoutes)
   v1.route('/', accountRoutes)
@@ -65,6 +68,8 @@ export function createApp(options: AppOptions = {}) {
   app.notFound((c) => c.json({ error: 'No encontrado' }, 404))
   app.onError((err, c) => {
     if (err instanceof HTTPException) return c.json({ error: err.message }, err.status)
+    const invalid = invalidData(err)
+    if (invalid) return c.json({ error: invalid.message }, invalid.status)
     // La ruta con sus parámetros sin reemplazar: no lleva identificadores.
     const where = `${c.req.method} ${routePath(c, -1)}`
     const report = reportError(err, where, c.env.SENTRY_DSN)

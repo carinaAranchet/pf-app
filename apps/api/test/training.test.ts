@@ -6,6 +6,7 @@ import * as repo from '../src/modules/training/repo'
 import { profileRow, setup, type TestContext } from './helpers'
 
 vi.mock('../src/modules/training/repo', () => ({
+  countRecentSessions: vi.fn(),
   findDayItemIds: vi.fn(),
   saveSession: vi.fn(),
   listSessions: vi.fn(),

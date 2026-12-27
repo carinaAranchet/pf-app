@@ -2,6 +2,7 @@ import type { Db } from '@pf/db'
 import type { ExerciseLog, LastPerformance, SaveSessionInput, SessionSummary } from '@pf/shared'
 import { HTTPException } from 'hono/http-exception'
 import { toIso } from '../../lib/dates'
+import { assertDailyLimit } from '../../lib/validate'
 import { listExercisesByIds } from '../catalog/repo'
 import { ensureProfile } from '../profile/repo'
 import * as repo from './repo'
@@ -9,6 +10,8 @@ import * as repo from './repo'
 /** Alcanza para las 12 semanas que muestra Progreso, entrenando todos los días. */
 const SESSIONS_LIMIT = 120
 const HISTORY_LIMIT = 10
+/** Alcanza para enviar juntas las sesiones de varias semanas sin conexión. */
+const SESSIONS_PER_DAY = 50
 /** Sesiones por ejercicio en el gráfico de cargas. */
 const TREND_LIMIT = 60
 
@@ -16,6 +19,7 @@ const TREND_LIMIT = 60
 export async function saveSession(db: Db, userId: string, id: string, input: SaveSessionInput) {
   const profile = await ensureProfile(db, userId)
 
+  assertDailyLimit(await repo.countRecentSessions(db, userId, id), SESSIONS_PER_DAY)
   const itemIds = await repo.findDayItemIds(db, userId, input.routineDayId)
   if (!itemIds) throw new HTTPException(400, { message: 'No encontramos el día de la rutina.' })
   if (input.exercises.some((e) => e.routineItemId && !itemIds.has(e.routineItemId))) {

@@ -10,7 +10,7 @@ import {
   type Tx,
 } from '@pf/db'
 import { ROUTINE_LIMITS, type RoutineDayInput } from '@pf/shared'
-import { and, asc, count, countDistinct, desc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, asc, count, countDistinct, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm'
 
 export interface DayRow {
   id: string
@@ -103,6 +103,21 @@ export async function listDays(db: Db, versionId: string): Promise<DayRow[]> {
     name: d.name,
     items: items.filter((i) => i.dayId === d.id),
   }))
+}
+
+/** Versiones creadas en las últimas 24 horas, también de rutinas archivadas. */
+export async function countRecentVersions(db: Db, userId: string) {
+  const [row] = await db
+    .select({ n: count() })
+    .from(routineVersions)
+    .innerJoin(routines, eq(routines.id, routineVersions.routineId))
+    .where(
+      and(
+        eq(routines.userId, userId),
+        gt(routineVersions.createdAt, sql`now() - interval '1 day'`),
+      ),
+    )
+  return row!.n
 }
 
 async function insertVersion(tx: Tx, routineId: string, number: number, days: RoutineDayInput[]) {

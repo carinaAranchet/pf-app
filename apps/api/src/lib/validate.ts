@@ -21,6 +21,13 @@ export async function parseJson<T extends z.ZodType>(c: Context, schema: T): Pro
   return result.data
 }
 
+/** Tope de altas por día: que una sola cuenta no pueda llenar la base (500 MB en el plan gratis). */
+export function assertDailyLimit(count: number, limit: number) {
+  if (count >= limit) {
+    throw new HTTPException(429, { message: 'Llegaste al máximo por hoy. Probá de nuevo mañana.' })
+  }
+}
+
 /** Valida que un parámetro de ruta sea un UUID. */
 export function requireUuid(value: string | undefined): string {
   if (!value || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {

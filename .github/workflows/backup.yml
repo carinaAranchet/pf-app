@@ -5,6 +5,9 @@ on:
     - cron: '0 4 * * *' # 04:00 UTC (01:00 en Argentina)
   workflow_dispatch:
 
+# El backup no usa el token de GitHub.
+permissions: {}
+
 jobs:
   backup:
     # Se activa creando la variable de repositorio BACKUP_ENABLED=true (ver docs/SETUP.md).
