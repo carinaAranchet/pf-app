@@ -6,13 +6,19 @@ import {
   BODY_ZONES,
   DIFFICULTIES,
   EQUIPMENT,
+  GOAL_CATEGORIES,
+  GOAL_METRICS,
+  GOAL_STATUSES,
+  MEAL_TYPES,
   MODALITIES,
   MUSCLE_GROUPS,
+  REMINDER_TYPES,
   RESTRICTION_SEVERITIES,
   RESTRICTION_SOURCES,
   RESTRICTION_TYPES,
   ROUTINE_BLOCKS,
   TRAINING_GOALS,
+  type MeasurementKey,
 } from '@pf/shared'
 import { sql } from 'drizzle-orm'
 import {
@@ -45,6 +51,11 @@ export const restrictionType = pgEnum('restriction_type', RESTRICTION_TYPES)
 export const restrictionSeverity = pgEnum('restriction_severity', RESTRICTION_SEVERITIES)
 export const restrictionSource = pgEnum('restriction_source', RESTRICTION_SOURCES)
 export const routineBlock = pgEnum('routine_block', ROUTINE_BLOCKS)
+export const goalCategory = pgEnum('goal_category', GOAL_CATEGORIES)
+export const goalMetric = pgEnum('goal_metric', GOAL_METRICS)
+export const goalStatus = pgEnum('goal_status', GOAL_STATUSES)
+export const mealType = pgEnum('meal_type', MEAL_TYPES)
+export const reminderType = pgEnum('reminder_type', REMINDER_TYPES)
 export const aiRole = pgEnum('ai_role', ['user', 'assistant'])
 export const aiNotice = pgEnum('ai_notice', ASSISTANT_NOTICES)
 export const aiActionKind = pgEnum('ai_action_kind', ASSISTANT_ACTION_KINDS)
@@ -435,6 +446,141 @@ export const aiUsageDaily = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.date] })],
 )
 
+const userId = () =>
+  uuid('user_id')
+    .notNull()
+    .references(() => profiles.id, { onDelete: 'cascade' })
+const goalValue = (name: string) => numeric(name, { precision: 8, scale: 2, mode: 'number' })
+
+/** Objetivos y hábitos (RF-063 a RF-071). El avance automático se calcula al leer. */
+export const goals = pgTable(
+  'goals',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: userId(),
+    title: text('title').notNull(),
+    category: goalCategory('category').notNull(),
+    metric: goalMetric('metric').notNull(),
+    unit: text('unit'),
+    exerciseId: uuid('exercise_id').references(() => exercises.id),
+    measurement: text('measurement').$type<MeasurementKey>(),
+    startValue: goalValue('start_value').notNull(),
+    targetValue: goalValue('target_value').notNull(),
+    startDate: date('start_date', { mode: 'string' }).notNull(),
+    targetDate: date('target_date', { mode: 'string' }),
+    milestones: jsonb('milestones').$type<number[]>().notNull().default([]),
+    status: goalStatus('status').notNull().default('active'),
+    /** Al cumplirlo o cancelarlo: los registros posteriores ya no cuentan. */
+    closedAt: timestamp('closed_at', { withTimezone: true, mode: 'string' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('goals_user_idx').on(t.userId), index('goals_exercise_idx').on(t.exerciseId)],
+)
+
+/** Avances anotados a mano y días de hábito cumplidos: uno por día. */
+export const goalEntries = pgTable(
+  'goal_entries',
+  {
+    goalId: uuid('goal_id')
+      .notNull()
+      .references(() => goals.id, { onDelete: 'cascade' }),
+    date: date('date', { mode: 'string' }).notNull(),
+    value: goalValue('value').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.goalId, t.date] })],
+)
+
+/** Comidas en texto libre (RF-053, RF-054). */
+export const meals = pgTable(
+  'meals',
+  {
+    id: uuid('id').primaryKey(),
+    userId: userId(),
+    date: date('date', { mode: 'string' }).notNull(),
+    type: mealType('type').notNull(),
+    description: text('description').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('meals_user_idx').on(t.userId, t.date)],
+)
+
+/** Agua por día (RF-058). */
+export const waterLogs = pgTable(
+  'water_logs',
+  {
+    userId: userId(),
+    date: date('date', { mode: 'string' }).notNull(),
+    ml: integer('ml').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.date] })],
+)
+
+export const reminders = pgTable(
+  'reminders',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: userId(),
+    type: reminderType('type').notNull(),
+    title: text('title').notNull(),
+    /** Hora de reloj "HH:MM" en la zona horaria del usuario. */
+    time: text('time').notNull(),
+    /** 1 = lunes … 7 = domingo. */
+    days: jsonb('days').$type<number[]>().notNull(),
+    enabled: boolean('enabled').notNull().default(true),
+    /** Próximo aviso, ya calculado: el cron solo compara con la hora actual. */
+    nextAt: timestamp('next_at', { withTimezone: true, mode: 'string' }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('reminders_user_idx').on(t.userId),
+    index('reminders_due_idx')
+      .on(t.nextAt)
+      .where(sql`${t.enabled}`),
+  ],
+)
+
+export const reminderSettings = pgTable('reminder_settings', {
+  userId: userId().primaryKey(),
+  timeZone: text('time_zone').notNull(),
+  quietStart: text('quiet_start'),
+  quietEnd: text('quiet_end'),
+  pausedUntil: date('paused_until', { mode: 'string' }),
+  updatedAt: updatedAt(),
+})
+
+/** Avisos recibidos (RF-090). El mantenimiento diario borra los viejos. */
+export const notifications = pgTable(
+  'notifications',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: userId(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    url: text('url').notNull(),
+    readAt: timestamp('read_at', { withTimezone: true, mode: 'string' }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('notifications_user_idx').on(t.userId, t.createdAt)],
+)
+
+/** Dispositivos con avisos push activados. */
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    endpoint: text('endpoint').primaryKey(),
+    userId: userId(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('push_subscriptions_user_idx').on(t.userId)],
+)
+
+export type GoalRow = typeof goals.$inferSelect
 export type ProfileRow = typeof profiles.$inferSelect
 export type RestrictionRow = typeof userRestrictions.$inferSelect
 export type ExerciseRow = typeof exercises.$inferSelect

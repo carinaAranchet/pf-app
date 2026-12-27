@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AssistantAction } from '@pf/shared'
 import { ChevronRight, CircleCheck, CircleX } from 'lucide-vue-next'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
 import { ApiError } from '@/lib/api'
 import { useAssistantStore } from '@/stores/assistant'
@@ -11,6 +11,21 @@ const props = defineProps<{ action: AssistantAction }>()
 const store = useAssistantStore()
 const busy = ref<'confirm' | 'discard' | null>(null)
 const error = ref('')
+
+const link = computed(() => {
+  switch (props.action.kind) {
+    case 'create_goal':
+      return { to: '/objetivos', label: 'Ver mis objetivos' }
+    case 'log_meal':
+      return { to: '/comidas', label: 'Ver mis comidas' }
+    case 'create_reminder':
+      return { to: '/recordatorios', label: 'Ver mis recordatorios' }
+    default:
+      return props.action.routineId
+        ? { to: `/rutinas/${props.action.routineId}`, label: 'Ver la rutina' }
+        : null
+  }
+})
 
 async function resolve(decision: 'confirm' | 'discard') {
   if (busy.value) return
@@ -71,11 +86,11 @@ async function resolve(decision: 'confirm' | 'discard') {
         }}
       </p>
       <RouterLink
-        v-if="action.status === 'confirmed' && action.routineId"
-        :to="`/rutinas/${action.routineId}`"
+        v-if="action.status === 'confirmed' && link"
+        :to="link.to"
         class="-mb-2 flex min-h-12 items-center justify-between font-medium text-brand-700 dark:text-brand-300"
       >
-        Ver la rutina <ChevronRight class="size-5" aria-hidden="true" />
+        {{ link.label }} <ChevronRight class="size-5" aria-hidden="true" />
       </RouterLink>
     </template>
     <p v-if="error" class="mt-3 text-sm text-red-700 dark:text-red-300" role="alert">{{ error }}</p>

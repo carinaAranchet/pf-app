@@ -9,6 +9,7 @@
     "build": "wrangler deploy --dry-run --outdir dist",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
+    "vapid": "node scripts/vapid.mjs",
     "eval:assistant": "vitest run --config eval/vitest.config.ts",
     "cf-typegen": "wrangler types"
   },

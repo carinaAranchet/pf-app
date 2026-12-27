@@ -41,5 +41,6 @@ pnpm db:seed     # carga o actualiza el catálogo de ejercicios
 | 4 — Sesión y offline     | ✅ En `main` (falta probar en celulares reales)                          |
 | 5 — Progreso y dashboard | ✅ En `main`                                                             |
 | 6 — Asistente IA         | ✅ En `main`                                                             |
+| 7 — Objetivos y avisos   | 🔶 Lista en `fase-7`, sin desplegar                                      |
 
 El detalle de cada fase está en el [plan de implementación](docs/PLAN_IMPLEMENTACION.md#4-fases-de-desarrollo).

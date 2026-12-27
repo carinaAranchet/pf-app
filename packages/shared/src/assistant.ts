@@ -21,7 +21,13 @@ export type ChatRequest = z.infer<typeof chatRequestSchema>
 export const ASSISTANT_NOTICES = ['emergency', 'professional'] as const
 export type AssistantNotice = (typeof ASSISTANT_NOTICES)[number]
 
-export const ASSISTANT_ACTION_KINDS = ['create_routine', 'update_routine'] as const
+export const ASSISTANT_ACTION_KINDS = [
+  'create_routine',
+  'update_routine',
+  'create_goal',
+  'log_meal',
+  'create_reminder',
+] as const
 export type AssistantActionKind = (typeof ASSISTANT_ACTION_KINDS)[number]
 
 export const ASSISTANT_ACTION_STATUSES = ['pending', 'confirmed', 'discarded', 'expired'] as const
@@ -34,7 +40,7 @@ export interface AssistantAction {
   title: string
   changes: string[]
   status: AssistantActionStatus
-  /** Rutina creada o modificada. */
+  /** Rutina creada o modificada, si la propuesta era de rutinas. */
   routineId: string | null
 }
 

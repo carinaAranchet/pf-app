@@ -34,6 +34,11 @@
     @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100;
   }
 
+  /* Íconos de fecha y hora, y barras del navegador. */
+  html.dark {
+    color-scheme: dark;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-500;
   }

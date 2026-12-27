@@ -15,6 +15,7 @@ vi.mock('../src/modules/assistant/repo')
 vi.mock('../src/modules/profile/service')
 vi.mock('../src/modules/catalog/service')
 vi.mock('../src/modules/routines/service')
+vi.mock('../src/modules/goals/service', () => ({ listGoals: async () => [] }))
 vi.mock('../src/modules/training/service', () => ({ listLastPerformance: async () => [] }))
 vi.mock('../src/middleware/auth', async (original) => ({
   ...(await original<object>()),

@@ -6,8 +6,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   "triggers": {
-    // 06:00 UTC: mantenimiento diario (mantiene activo Supabase, limpieza).
-    "crons": ["0 6 * * *"],
+    // 06:00 UTC: mantenimiento diario (mantiene activo Supabase, limpieza). Cada 5 min: recordatorios.
+    "crons": ["0 6 * * *", "*/5 * * * *"],
   },
   // Workers AI. En desarrollo también usa la cuenta real (y su cuota): requiere `wrangler login`.
   "ai": { "binding": "AI" },

@@ -18,7 +18,12 @@ import { useCatalogStore } from '@/stores/catalog'
 import { useProfileStore } from '@/stores/profile'
 
 /** Selector de ejercicios. Con `replacing`, muestra primero las alternativas de ese ejercicio. */
-const props = defineProps<{ usedIds: string[]; replacing?: ExerciseSummary }>()
+const props = defineProps<{
+  usedIds: string[]
+  replacing?: ExerciseSummary
+  /** Se elige uno solo: quien lo usa cierra el selector. */
+  single?: boolean
+}>()
 defineEmits<{ pick: [exercise: ExerciseSummary]; close: [] }>()
 
 const catalog = useCatalogStore()
@@ -75,7 +80,9 @@ const subtitle = (e: ExerciseSummary) =>
 
 <template>
   <BottomSheet
-    :title="replacing ? `Sustituir ${replacing.name}` : 'Agregar ejercicios'"
+    :title="
+      replacing ? `Sustituir ${replacing.name}` : single ? 'Elegir ejercicio' : 'Agregar ejercicios'
+    "
     @close="$emit('close')"
   >
     <div class="sticky top-0 z-10 -mx-5 bg-stone-50 px-5 pt-1 pb-3 dark:bg-stone-950">
@@ -163,7 +170,7 @@ const subtitle = (e: ExerciseSummary) =>
                 v-if="usedIds.includes(e.id)"
                 class="flex shrink-0 items-center gap-1 text-sm font-medium text-brand-700 dark:text-brand-300"
               >
-                <Check class="size-5" aria-hidden="true" /> En el día
+                <Check class="size-5" aria-hidden="true" /> {{ single ? 'Elegido' : 'En el día' }}
               </span>
               <Plus
                 v-else
@@ -175,7 +182,7 @@ const subtitle = (e: ExerciseSummary) =>
         </ul>
       </template>
     </div>
-    <template v-if="!replacing" #footer>
+    <template v-if="!replacing && !single" #footer>
       <BaseButton block @click="$emit('close')">Listo</BaseButton>
     </template>
   </BottomSheet>

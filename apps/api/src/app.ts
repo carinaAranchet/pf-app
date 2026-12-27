@@ -9,8 +9,11 @@ import { withDb } from './middleware/db'
 import type { AiProvider } from './modules/assistant/provider'
 import { assistantRoutes } from './modules/assistant/routes'
 import { catalogRoutes } from './modules/catalog/routes'
+import { goalRoutes } from './modules/goals/routes'
+import { nutritionRoutes } from './modules/nutrition/routes'
 import { profileRoutes } from './modules/profile/routes'
 import { progressRoutes } from './modules/progress/routes'
+import { reminderRoutes } from './modules/reminders/routes'
 import { routineRoutes } from './modules/routines/routes'
 import { trainingRoutes } from './modules/training/routes'
 
@@ -49,6 +52,9 @@ export function createApp(options: AppOptions = {}) {
   v1.route('/', routineRoutes)
   v1.route('/', trainingRoutes)
   v1.route('/', progressRoutes)
+  v1.route('/', goalRoutes)
+  v1.route('/', nutritionRoutes)
+  v1.route('/', reminderRoutes)
   v1.route('/', assistantRoutes(options.aiProvider))
   app.route('/v1', v1)
 

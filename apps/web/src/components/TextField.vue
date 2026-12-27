@@ -5,7 +5,7 @@ import { computed, ref, useId } from 'vue'
 const props = withDefaults(
   defineProps<{
     label: string
-    type?: 'text' | 'email' | 'password'
+    type?: 'text' | 'email' | 'password' | 'date' | 'time'
     autocomplete?: string
     hint?: string
     error?: string
@@ -15,6 +15,9 @@ const props = withDefaults(
     inputmode?: 'text' | 'numeric' | 'decimal'
     suffix?: string
     placeholder?: string
+    /** Límites de una fecha. */
+    min?: string
+    max?: string
   }>(),
   {
     type: 'text',
@@ -27,6 +30,8 @@ const props = withDefaults(
     inputmode: 'text',
     suffix: '',
     placeholder: '',
+    min: undefined,
+    max: undefined,
   },
 )
 
@@ -54,10 +59,12 @@ const describedBy = computed(() =>
         :minlength="minlength"
         :maxlength="maxlength"
         :inputmode="inputmode"
+        :min="min"
+        :max="max"
         :placeholder="placeholder"
         :aria-invalid="!!error"
         :aria-describedby="describedBy"
-        class="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base text-stone-900 placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none aria-[invalid=true]:border-red-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+        class="min-h-12 w-full min-w-0 rounded-xl border border-stone-300 bg-white px-4 text-base text-stone-900 placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none aria-[invalid=true]:border-red-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
         :class="type === 'password' || suffix ? 'pr-12' : ''"
       />
       <span

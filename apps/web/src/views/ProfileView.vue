@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { EQUIPMENT_LABELS, TRAINING_GOAL_LABELS } from '@pf/shared'
 import {
+  AlarmClock,
   ChevronRight,
   Dumbbell,
   HeartPulse,
@@ -76,6 +77,12 @@ const sections = computed(() => {
         : r.length
           ? `${r.length} ${r.length === 1 ? 'restricción' : 'restricciones'}`
           : 'Ninguna',
+    },
+    {
+      to: '/recordatorios',
+      icon: AlarmClock,
+      label: 'Recordatorios',
+      summary: 'Avisos, silencio y descanso',
     },
     ...(isInstalled()
       ? []

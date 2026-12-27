@@ -1,16 +1,18 @@
 import { createDb } from '@pf/db'
-import { sql } from 'drizzle-orm'
 import type { Bindings } from '../env'
+import { deleteOldNotifications } from '../modules/reminders/repo'
+
+const NOTIFICATIONS_DAYS = 60
 
 /**
- * Tarea diaria. Por ahora:
- * - Una consulta liviana para que Supabase no pause el proyecto por inactividad (plan Free).
- * Más adelante: limpieza de acciones pendientes vencidas, contadores de uso de IA, etc.
+ * Tarea diaria: borra los avisos viejos. De paso, la consulta evita que Supabase pause el proyecto
+ * por inactividad (plan Free).
  */
 export async function runDailyMaintenance(env: Bindings): Promise<void> {
   const { db, close } = createDb(env.DATABASE_URL)
   try {
-    await db.execute(sql`select 1`)
+    const before = new Date(Date.now() - NOTIFICATIONS_DAYS * 24 * 60 * 60 * 1000)
+    await deleteOldNotifications(db, before.toISOString())
     console.log('[cron] mantenimiento diario ok')
   } finally {
     await close()
