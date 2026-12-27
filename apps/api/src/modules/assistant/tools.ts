@@ -1,13 +1,23 @@
 import {
   EQUIPMENT_LABELS,
   loadTrend,
+  MEAL_TYPES,
+  REMINDER_TYPES,
   ROUTINE_BLOCKS,
   type ExerciseDetail,
   type ExerciseLog,
   type RoutineDetail,
 } from '@pf/shared'
 import { ToolError, type Tool } from './agent'
-import { draftChanges, draftRoutine, type Draft, type ProposalContext } from './proposals'
+import {
+  draftChanges,
+  draftGoal,
+  draftMeal,
+  draftReminder,
+  draftRoutine,
+  type Draft,
+  type ProposalContext,
+} from './proposals'
 
 /** Datos que usan las tools. En producción salen de los servicios; en las pruebas son fijos. */
 export interface ToolContext extends ProposalContext {
@@ -142,6 +152,71 @@ export function createTools(ctx: ToolContext): Tool[] {
       },
     },
   ]
+
+  tools.push(
+    {
+      name: 'proposeGoal',
+      description:
+        'Propone un objetivo o hábito. No sirve para bajar de peso ni para medidas corporales.',
+      status: 'Preparando el objetivo…',
+      parameters: object(
+        {
+          title: string,
+          metric: {
+            type: 'string',
+            enum: ['habit', 'exercise_weight', 'sessions', 'manual'],
+            description:
+              'habit: días por semana; exercise_weight: kg en un ejercicio; sessions: total de entrenamientos; manual: otra medida, con unit',
+          },
+          target: { type: 'number', description: 'En habit, de 1 a 7' },
+          start: { type: 'number', description: 'Valor actual, si se conoce' },
+          unit: { type: 'string', description: 'Solo en manual: km, minutos…' },
+          exercise: { type: 'string', description: 'Slug, solo en exercise_weight' },
+          targetDate: { type: 'string', description: 'AAAA-MM-DD, si dijo una fecha' },
+        },
+        ['title', 'metric', 'target'],
+      ),
+      async run(args) {
+        ctx.propose(draftGoal(ctx, args))
+        return PROPOSED
+      },
+    },
+    {
+      name: 'proposeMeal',
+      description: 'Propone anotar una comida que el usuario cuenta que ya comió.',
+      status: 'Anotando la comida…',
+      parameters: object(
+        {
+          type: { type: 'string', enum: MEAL_TYPES },
+          description: { type: 'string', description: 'Alimentos y cantidades, como los dijo' },
+          date: { type: 'string', description: 'AAAA-MM-DD, si no fue hoy' },
+        },
+        ['type', 'description'],
+      ),
+      async run(args) {
+        ctx.propose(draftMeal(ctx, args))
+        return PROPOSED
+      },
+    },
+    {
+      name: 'proposeReminder',
+      description: 'Propone un recordatorio semanal.',
+      status: 'Preparando el recordatorio…',
+      parameters: object(
+        {
+          type: { type: 'string', enum: REMINDER_TYPES },
+          title: string,
+          time: { type: 'string', description: 'HH:MM, de 00:00 a 23:59' },
+          days: { type: 'array', items: integer, description: '1 = lunes … 7 = domingo' },
+        },
+        ['type', 'title', 'time', 'days'],
+      ),
+      async run(args) {
+        ctx.propose(draftReminder(args))
+        return PROPOSED
+      },
+    },
+  )
 
   const { routine } = ctx
   if (routine) {

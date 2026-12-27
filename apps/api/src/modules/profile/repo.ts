@@ -1,6 +1,7 @@
 import {
   aiConversations,
   bodyMeasurements,
+  goals,
   profiles,
   sessionExercises,
   userEquipment,
@@ -110,6 +111,7 @@ export async function revokeHealthConsent(db: Db, userId: string): Promise<Profi
     // Las conversaciones pueden mencionar lesiones o dolor.
     await tx.delete(aiConversations).where(eq(aiConversations.userId, userId))
     await tx.delete(bodyMeasurements).where(eq(bodyMeasurements.userId, userId))
+    await tx.delete(goals).where(and(eq(goals.userId, userId), eq(goals.metric, 'measurement')))
     await tx
       .update(sessionExercises)
       .set({ pain: null, painZone: null })

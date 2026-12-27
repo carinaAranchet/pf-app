@@ -11,12 +11,18 @@ import {
   type ConversationSummary,
   type CreateRoutineInput,
   type ExerciseSummary,
+  type GoalInput,
+  type MealInput,
+  type ReminderInput,
   type UpdateRoutineInput,
 } from '@pf/shared'
 import { HTTPException } from 'hono/http-exception'
-import { toIso } from '../../lib/dates'
+import { localDay as toLocalDay, toIso } from '../../lib/dates'
 import * as catalog from '../catalog/service'
+import * as goals from '../goals/service'
+import * as nutrition from '../nutrition/service'
 import * as profiles from '../profile/service'
+import * as reminders from '../reminders/service'
 import * as routines from '../routines/service'
 import * as training from '../training/service'
 import { runAgent } from './agent'
@@ -130,6 +136,7 @@ export async function startChat(db: Db, userId: string, provider: AiProvider, in
             routine: context.tools.routine,
             catalog: context.tools.catalog,
             painful: context.tools.painful,
+            goals: context.goals,
           }),
         },
         ...previous.slice(-CONTEXT_MESSAGES).map(toModelMessage),
@@ -197,21 +204,23 @@ async function loadContext(
   utcOffset: number,
   propose: (draft: Draft) => void,
 ) {
-  const localDay = (at: string | number) =>
-    new Date(new Date(at).getTime() + utcOffset * 60_000).toISOString().slice(0, 10)
+  const localDay = (at: string | number) => toLocalDay(at, utcOffset)
   const today = localDay(Date.now())
-  const [exercises, { equipment, profile }, list, last] = await Promise.all([
+  const [exercises, { equipment, profile }, list, last, goalList] = await Promise.all([
     catalog.listExercises(db, userId),
     profiles.getMe(db, { id: userId, email: null }),
     routines.listRoutines(db, userId),
     training.listLastPerformance(db, userId),
+    goals.listGoals(db, userId, utcOffset),
   ])
   const active = list.find((r) => r.isActive)
   const routine = active ? await routines.getRoutine(db, userId, active.id) : null
 
   return {
     today,
+    goals: goalList,
     tools: {
+      today,
       catalog: exercises,
       equipment,
       painful: new Set(last.filter((l) => isHighPain(l.pain)).map((l) => l.exerciseId)),
@@ -287,7 +296,20 @@ async function alreadyResolved(db: Db, userId: string, id: string): Promise<Assi
   return toAction(action)
 }
 
-async function execute(db: Db, userId: string, action: ActionRow): Promise<string> {
+/** Aplica la propuesta. Devuelve la rutina afectada, si la hay. */
+async function execute(db: Db, userId: string, action: ActionRow): Promise<string | null> {
+  switch (action.kind) {
+    case 'create_goal':
+      await goals.createGoal(db, userId, action.payload as GoalInput)
+      return null
+    case 'log_meal':
+      // Con el id de la propuesta, repetir la confirmación no anota la comida dos veces.
+      await nutrition.saveMeal(db, userId, action.id, action.payload as MealInput)
+      return null
+    case 'create_reminder':
+      await reminders.createReminder(db, userId, action.payload as ReminderInput)
+      return null
+  }
   if (action.kind === 'create_routine') {
     const input = action.payload as CreateRoutineInput
     await assertCompatible(db, userId, input.days)

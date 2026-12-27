@@ -2,10 +2,13 @@ import type { Session } from '@supabase/supabase-js'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { clearCache, setLocalUser } from '@/lib/offline-db'
+import { disablePush } from '@/lib/push'
 import { readStoredSession, supabase } from '@/lib/supabase'
 import { useAssistantStore } from './assistant'
 import { useCatalogStore } from './catalog'
+import { useGoalsStore } from './goals'
 import { useProfileStore } from './profile'
+import { useRemindersStore } from './reminders'
 import { useRoutinesStore } from './routines'
 import { useTrainingStore } from './training'
 
@@ -50,6 +53,11 @@ export const useAuthStore = defineStore('auth', () => {
     const training = useTrainingStore()
     // Lo que no se pueda enviar queda en el dispositivo hasta que vuelva a ingresar.
     await training.sync()
+    // Los avisos de esta cuenta no tienen que seguir llegando a este dispositivo.
+    await Promise.race([
+      disablePush().catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ])
     await clearCache()
     await supabase.auth.signOut()
     session.value = null
@@ -57,6 +65,8 @@ export const useAuthStore = defineStore('auth', () => {
     useAssistantStore().clear()
     useCatalogStore().clear()
     useRoutinesStore().clear()
+    useGoalsStore().clear()
+    useRemindersStore().clear()
     training.clear()
   }
 

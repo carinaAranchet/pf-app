@@ -1,8 +1,14 @@
-import type { ExerciseSummary, RoutineDetail } from '@pf/shared'
+import type { ExerciseSummary, Goal, RoutineDetail } from '@pf/shared'
 import { describe, expect, it, vi } from 'vitest'
 import { runAgent, ToolError, type Tool } from '../src/modules/assistant/agent'
 import { buildSystemPrompt, hideSlugs, mentionedExercises } from '../src/modules/assistant/prompt'
-import { draftChanges, draftRoutine } from '../src/modules/assistant/proposals'
+import {
+  draftChanges,
+  draftGoal,
+  draftMeal,
+  draftReminder,
+  draftRoutine,
+} from '../src/modules/assistant/proposals'
 import {
   AiQuotaError,
   ChunkReader,
@@ -42,6 +48,7 @@ const ctx = {
   catalog: [squat, bridge, deadlift, press, plank],
   equipment: [],
   painful: new Set<string>(),
+  today: '2026-12-27',
 }
 const item = (e: ExerciseSummary, weightKg: number | null = 20) => ({
   id: uuid(90),
@@ -174,11 +181,72 @@ it('las fichas salen de los nombres del catálogo, sin confundir los parecidos',
   expect(slugs('Nada del catálogo')).toEqual([])
 })
 
+describe('objetivos, comidas y recordatorios', () => {
+  it('arma cada propuesta', () => {
+    expect(
+      draftGoal(ctx, {
+        title: 'Sentadilla 80',
+        metric: 'exercise_weight',
+        exercise: 'sentadilla',
+        start: 60,
+        target: 80,
+        targetDate: '2027-03-01',
+      }).changes,
+    ).toEqual(['Meta: 80 kg (desde 60)', 'Ejercicio: Sentadilla', 'Hasta el 01/03/2027'])
+    expect(
+      draftGoal(ctx, { title: 'Moverme', metric: 'habit', target: '4' }).payload,
+    ).toMatchObject({
+      category: 'habito',
+      targetValue: 4,
+      startDate: '2026-12-27',
+    })
+    expect(draftMeal(ctx, { type: 'cena', description: '2 empanadas' })).toMatchObject({
+      title: 'Anotar cena hoy',
+      changes: ['2 empanadas'],
+    })
+    expect(
+      draftReminder({ type: 'entrenamiento', title: 'Entrenar', time: '8:30', days: ['1', 3] })
+        .changes,
+    ).toEqual(['Lunes, miércoles a las 08:30'])
+  })
+
+  it('rechaza metas de peso, ejercicios incompatibles y fechas futuras', () => {
+    const bad = [
+      () => draftGoal(ctx, { title: 'Bajar', metric: 'measurement', target: 50 }),
+      () => draftGoal(ctx, { title: 'Bajar', metric: 'manual', unit: 'Kilos', target: 5 }),
+      () =>
+        draftGoal(ctx, {
+          title: 'X',
+          metric: 'exercise_weight',
+          exercise: 'peso-muerto',
+          target: 50,
+        }),
+      () => draftGoal(ctx, { title: 'X', metric: 'habit', target: 9 }),
+      () => draftMeal(ctx, { type: 'cena', description: 'x', date: '2026-12-28' }),
+      () => draftReminder({ type: 'agua', title: 'Agua', time: '9', days: [1] }),
+    ]
+    for (const run of bad) expect(run).toThrow(ToolError)
+  })
+})
+
+const goal = (o: Partial<Goal>) =>
+  ({
+    status: 'active',
+    startValue: 0,
+    targetValue: 10,
+    targetDate: null,
+    history: [],
+    ...o,
+  }) as Goal
+
 describe('contexto del modelo', () => {
   it('separa los ejercicios incompatibles y marca los que dolieron', () => {
     const prompt = buildSystemPrompt({
       ...ctx,
-      today: '2026-12-27',
+      goals: [
+        goal({ title: 'Correr', metric: 'manual', unit: 'km', current: 5 }),
+        goal({ title: 'Bajar a 71,5', metric: 'measurement', targetValue: 71.5, current: 76.3 }),
+      ],
       profile: {} as never,
       restrictions: [],
       routine,
@@ -190,6 +258,8 @@ describe('contexto del modelo', () => {
     expect(available).toContain(`[${squat.slug}]`)
     expect(available).not.toContain(deadlift.name)
     expect(incompatible).toContain(deadlift.name)
+    expect(prompt).toContain('- Correr: va en 5, meta 10 km (50 %)')
+    expect(prompt).not.toMatch(/71|76/)
     expect(prompt).toMatch(new RegExp(`\\[${squat.slug}\\].*DOLOR ALTO`))
   })
 

@@ -27,6 +27,9 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // Sin webmanifest: el plugin ya lo agrega, y repetido rompe toda la caché sin conexión.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // Notificaciones push.
+        importScripts: ['/push-sw.js'],
+        globIgnores: ['push-sw.js'],
       },
       devOptions: { enabled: false },
     }),

@@ -20,8 +20,7 @@ Objetivos: un backend sólido y fácil de mantener, un frontend amigable y mobil
 | IA                 | Cloudflare Workers AI, detrás de una interfaz `AiProvider`         | Se puede cambiar de proveedor sin tocar la lógica.                    |
 | Multimedia         | **Cloudflare R2** (ajuste: el stack original usa Supabase Storage) | Ver la sección 2, punto 2.                                            |
 | Tareas programadas | Cron Triggers de Workers                                           | Reemplazan al scheduler.                                              |
-| Colas              | Cloudflare Queues                                                  | Para enviar pushes en lote.                                           |
-| Push               | Web Push con VAPID, usando una librería basada en WebCrypto        | La librería `web-push` clásica depende de Node y no corre en Workers. |
+| Push               | Web Push con VAPID, hecho con Web Crypto (sin librería)            | La librería `web-push` clásica depende de Node y no corre en Workers. |
 | Validación         | Zod, con los esquemas compartidos entre frontend y backend         | Una sola definición de cada dato.                                     |
 | Tests              | Vitest (+ `@cloudflare/vitest-pool-workers`) y Playwright para e2e |                                                                       |
 
@@ -69,7 +68,6 @@ Valores relevados en diciembre de 2026. **Verificar en las páginas oficiales an
 | ---------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Workers          | 100.000 req/día, **10 ms de CPU por request** (esperar a la red o a la base no cuenta), 128 MB, 50 subrequests | Las tareas pesadas de CPU fallan                                            | La API casi no consume CPU: Supabase Auth se encarga de las contraseñas y no se procesan imágenes en el Worker.                                                                                         |
 | Cron Triggers    | 5 por cuenta, como mínimo cada 1 min                                                                           | —                                                                           | Se usan 2: `*/5` para los recordatorios y uno diario para mantenimiento.                                                                                                                                |
-| Queues           | 10.000 operaciones/día                                                                                         | —                                                                           | Un mensaje por cada push.                                                                                                                                                                               |
 | Workers AI       | **10.000 neuronas/día, compartidas por toda la cuenta**                                                        | Con un modelo grande alcanzan para unas ~160 consultas por día **en total** | Modelo chico o mediano con tool calling, límite de mensajes por usuario y por día, y respuestas cortas. Si la app crece, pasar al plan pago de Workers (USD 5/mes) o a otro proveedor con `AiProvider`. |
 | Supabase DB      | 500 MB, sin backups automáticos                                                                                | Perder datos                                                                | Workflow nocturno de GitHub Actions: `pg_dump` cifrado → R2.                                                                                                                                            |
 | Supabase (pausa) | **El proyecto se pausa tras 1 semana sin actividad**                                                           | La app deja de funcionar en etapas de poco uso                              | El cron diario hace una consulta liviana a la base.                                                                                                                                                     |
@@ -206,8 +204,7 @@ Cada fase termina **desplegada** y usable en el celular.
 >   - La carga de una sesión es su mejor serie: por peso o, si el ejercicio nunca usó peso, por repeticiones o tiempo.
 >   - El peso y las medidas son datos de salud: requieren consentimiento y se borran al retirarlo. El último peso registrado es el del perfil.
 >   - Los cálculos están en `packages/shared/src/progress.ts`, para que el asistente use los mismos (`getProgressMetrics`).
-> - **Pendiente:**
->   - El estado de los objetivos en Inicio (RF-093), que llega con los objetivos en la fase 7.
+>   - El estado de los objetivos en Inicio (RF-093) llegó en la fase 7.
 
 ### Fase 6 — Asistente IA (2–3 semanas)
 
@@ -251,14 +248,36 @@ Cada fase termina **desplegada** y usable en el celular.
 >
 >   - Los controles de esa prueba son automáticos y simples: hay que leer las respuestas, y varían entre corridas.
 > - **Pendiente:**
->   - Tools de objetivos (`updateGoal`), comidas y recordatorios, que llegan con la fase 7.
 >   - Que un profesional revise los textos de urgencia.
 
 ### Fase 7 — Objetivos, nutrición básica y notificaciones (2–3 semanas)
 
 - Objetivos con hitos, cálculo automático y objetivos de hábito (RF-063 a RF-069, RF-071). Hábitos diarios.
 - Registro de comidas en texto libre y de agua (RF-053, RF-054, RF-057, RF-058).
-- Recordatorios: el cron cada 5 min encola los pushes que corresponden y Queues los envía. Respeta horarios y períodos de silencio (RF-081, RF-088 a RF-090).
+- Recordatorios: el cron cada 5 min registra y envía los que corresponden. Respeta horarios y períodos de silencio (RF-081, RF-088 a RF-090).
+
+> **Estado:** lista en la rama `fase-7`, sin desplegar.
+>
+> - **Hecho:**
+>   - Objetivos de cinco tipos: hábito, peso en un ejercicio, cantidad de entrenamientos, peso o medidas y otra cosa. Con metas intermedias, evolución, pausa y cierre.
+>   - Los objetivos activos se ven en Inicio (RF-093) y los hábitos se marcan desde ahí.
+>   - Comidas en texto libre y agua, con historial por día.
+>   - Recordatorios con horario de silencio y descanso, bandeja de notificaciones y avisos push.
+>   - El asistente propone objetivos, comidas y recordatorios, que se confirman en una tarjeta.
+> - **Decisiones:**
+>   - Un hábito es un objetivo de "N días por semana": no hay un módulo aparte.
+>   - El avance no se guarda: se calcula al consultar, con los entrenamientos y las medidas. A mano se anotan solo los hábitos y los objetivos de otro tipo.
+>   - **Límites para objetivos de peso (RN-012):** no menos de un IMC de 18,5, hasta 10 % de cambio por objetivo, y hasta 1 % por semana al bajar o 0,5 % al subir. Son una barrera general. Si falta la altura en el perfil, no se controla el IMC.
+>   - Los objetivos de peso y medidas son datos de salud: requieren consentimiento y se borran al retirarlo. El asistente no los crea, y de los que existen recibe solo el porcentaje.
+>   - **Sin Cloudflare Queues:** el cron envía directamente, hasta 20 recordatorios y 25 avisos por ejecución (240 recordatorios por hora). El plan gratis permite 50 pedidos externos y 10 ms de CPU por ejecución. Si no alcanza, conviene sumar Queues.
+>   - No se avisa si el recordatorio cae en el horario de silencio o en un descanso, si venció hace más de una hora, o si es de entrenar y ese día ya entrenó.
+>   - El recordatorio primero queda en la bandeja y después se envía: si el push falla, igual se ve en la app. Las notificaciones se borran a los 60 días.
+>   - En iPhone, los avisos push solo funcionan con la app instalada.
+> - **Pendiente:**
+>   - Cargar el secreto `VAPID_PRIVATE_KEY` en producción (ver `docs/SETUP.md`). Sin él, los recordatorios se ven solo dentro de la app.
+>   - Probar los avisos en celulares reales.
+>   - Correr las preguntas nuevas del asistente con el modelo real.
+>   - Que un profesional revise los límites de los objetivos de peso.
 
 ### Fase 8 — Pulido y lanzamiento (1–2 semanas)
 

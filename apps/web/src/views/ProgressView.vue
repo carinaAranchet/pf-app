@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { adherence, weeklyActivity, type SessionSummary, type TrainedExercise } from '@pf/shared'
-import { ChartLine, ChevronRight, Ruler } from 'lucide-vue-next'
+import { ChartLine, ChevronRight, Ruler, Target } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorRetry from '@/components/ErrorRetry.vue'
@@ -124,6 +124,19 @@ const points = computed(() =>
         <LoadProgress :key="exercises.map((e) => e.lastDate).join()" :exercises="exercises" />
       </section>
 
+      <RouterLink
+        to="/objetivos"
+        class="mx-5 flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm transition-colors hover:bg-stone-50 dark:bg-stone-900 dark:hover:bg-stone-800"
+      >
+        <Target class="size-7 shrink-0 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+        <span class="flex-1">
+          <span class="block font-semibold">Objetivos</span>
+          <span class="block text-sm text-stone-600 dark:text-stone-400">
+            Hábitos y metas, con su avance.
+          </span>
+        </span>
+        <ChevronRight class="size-5 text-stone-400" aria-hidden="true" />
+      </RouterLink>
       <RouterLink
         to="/progreso/medidas"
         class="mx-5 flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm transition-colors hover:bg-stone-50 dark:bg-stone-900 dark:hover:bg-stone-800"

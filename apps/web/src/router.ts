@@ -112,6 +112,48 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'Peso y medidas' },
   },
   {
+    path: '/objetivos',
+    name: 'goals',
+    component: () => import('@/views/goals/GoalsView.vue'),
+    meta: { title: 'Objetivos' },
+  },
+  {
+    path: '/objetivos/nuevo',
+    name: 'goal-new',
+    component: () => import('@/views/goals/GoalEditView.vue'),
+    meta: { title: 'Nuevo objetivo' },
+  },
+  {
+    path: '/objetivos/:id',
+    name: 'goal',
+    component: () => import('@/views/goals/GoalDetailView.vue'),
+    meta: { title: 'Objetivo' },
+  },
+  {
+    path: '/objetivos/:id/editar',
+    name: 'goal-edit',
+    component: () => import('@/views/goals/GoalEditView.vue'),
+    meta: { title: 'Editar objetivo' },
+  },
+  {
+    path: '/comidas',
+    name: 'nutrition',
+    component: () => import('@/views/NutritionView.vue'),
+    meta: { title: 'Comidas y agua' },
+  },
+  {
+    path: '/recordatorios',
+    name: 'reminders',
+    component: () => import('@/views/reminders/RemindersView.vue'),
+    meta: { title: 'Recordatorios' },
+  },
+  {
+    path: '/notificaciones',
+    name: 'notifications',
+    component: () => import('@/views/reminders/NotificationsView.vue'),
+    meta: { title: 'Notificaciones' },
+  },
+  {
     path: '/perfil',
     name: 'profile',
     component: () => import('@/views/ProfileView.vue'),

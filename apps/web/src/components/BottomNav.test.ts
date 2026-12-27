@@ -44,6 +44,9 @@ describe('BottomNav', () => {
     await router.push('/rutinas/1')
     expect(wrapper.findAll('a[aria-current="page"]').map((l) => l.text())).toEqual(['Entrenar'])
 
+    await router.push('/objetivos/1')
+    expect(wrapper.findAll('a[aria-current="page"]').map((l) => l.text())).toEqual(['Progreso'])
+
     await router.push('/perfil/salud')
     expect(wrapper.findAll('a[aria-current="page"]').map((l) => l.text())).toEqual(['Perfil'])
   })

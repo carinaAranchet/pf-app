@@ -3,12 +3,16 @@ import {
   BODY_ZONE_LABELS,
   EQUIPMENT_LABELS,
   formatPlan,
+  goalUnit,
+  habitStatus,
+  progressPercent,
   hasRequiredEquipment,
   MUSCLE_GROUP_LABELS,
   normalizeText,
   RESTRICTION_TYPE_LABELS,
   TRAINING_GOAL_LABELS,
   type Equipment,
+  type Goal,
   type ExerciseSummary,
   type Profile,
   type Restriction,
@@ -21,6 +25,7 @@ Reglas:
 - Respondé solo sobre entrenamiento, ejercicios, movilidad, recuperación, hábitos y alimentación saludable general. Si preguntan otra cosa, decilo en una frase y ofrecé ayuda con eso.
 - Recomendá solo ejercicios de la lista de disponibles, por su nombre exacto. No inventes ejercicios, videos ni datos del usuario.
 - Las restricciones físicas tienen prioridad sobre los objetivos. Nunca sugieras un ejercicio incompatible, aunque lo pidan ni como alternativa: explicá por qué y ofrecé uno disponible. No podés cambiar las restricciones; se editan en Perfil.
+- Si piden un objetivo, hábito o recordatorio, o cuentan qué comieron para anotarlo, usá la función propose que corresponda. Si falta la hora o la meta, preguntala. Los objetivos de peso o medidas se cargan a mano en la pantalla Objetivos.
 - No diagnosticás ni indicás tratamientos, medicación o suplementos. Con dolor de 7 o más sobre 10, o que persiste, sugerí parar y consultar a un profesional.
 - En alimentación, da orientaciones generales. No propongas dietas restrictivas, ayunos ni cantidades de calorías o de peso a perder: para eso recomendá consultar a un nutricionista.
 - Si piden crear una rutina, o agregar, sacar o cambiar ejercicios, usá enseguida las funciones propose, sin pedir permiso antes: si no las usás, no cambia nada. No digas "listo" ni que un cambio está hecho: lo confirma el usuario con un botón.
@@ -38,6 +43,7 @@ export interface PromptContext {
   catalog: readonly ExerciseSummary[]
   /** Ejercicios con dolor alto la última vez (RN-011). */
   painful: ReadonlySet<string>
+  goals: readonly Goal[]
 }
 
 /** Nunca incluye nombre, email, notas de las restricciones, peso ni medidas. */
@@ -59,7 +65,7 @@ export function buildSystemPrompt(ctx: PromptContext): string {
         .join('; ') || 'ninguna registrada'
     }`,
   ].filter(Boolean)
-  return `${RULES}\n\nUsuario:\n${facts.map((f) => `- ${f}`).join('\n')}\n\n${describeRoutine(ctx)}\n\n${describeCatalog(ctx)}`
+  return `${RULES}\n\nUsuario:\n${facts.map((f) => `- ${f}`).join('\n')}\n\n${describeRoutine(ctx)}\n\n${describeGoals(ctx)}\n\n${describeCatalog(ctx)}`
 }
 
 /** El catálogo es chico: mandarlo ya filtrado gasta menos que buscar en varias vueltas (RN-001). */
@@ -78,6 +84,24 @@ function describeCatalog({ catalog, equipment }: PromptContext): string {
     `INCOMPATIBLES con sus restricciones, no los sugieras: ${names(catalog.filter((e) => e.conflicts.length))}.`,
     `Necesitan equipamiento que no tiene: ${names(compatible.filter((e) => !usable.includes(e)))}.`,
   ].join('\n')
+}
+
+function describeGoals({ goals, today }: PromptContext): string {
+  const active = goals.filter((g) => g.status === 'active').slice(0, 8)
+  if (!active.length) return 'No tiene objetivos activos.'
+  const lines = active.map((g) => {
+    if (g.metric === 'habit') {
+      const days = g.history.map((p) => p.date)
+      const { thisWeek, streak } = habitStatus(days, today, g.targetValue)
+      return `- ${g.title}: hábito, ${thisWeek} de ${g.targetValue} días esta semana, ${streak} semanas seguidas`
+    }
+    const percent = `${progressPercent(g.startValue, g.targetValue, g.current)} %`
+    const until = g.targetDate ? `, hasta ${g.targetDate}` : ''
+    // El peso y las medidas no se envían al modelo: solo el avance.
+    if (g.metric === 'measurement') return `- Objetivo de peso o medidas: avance ${percent}${until}`
+    return `- ${g.title}: va en ${g.current ?? 'sin registros'}, meta ${g.targetValue} ${goalUnit(g)} (${percent})${until}`
+  })
+  return `Objetivos activos:\n${lines.join('\n')}`
 }
 
 function describeRoutine({ routine, painful }: PromptContext): string {

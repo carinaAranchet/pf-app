@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import type { SessionSummary } from '@pf/shared'
 import {
+  Bell,
   CalendarCheck,
   CalendarPlus,
   ChevronRight,
   Dumbbell,
   Sparkles,
+  Utensils,
   WifiOff,
 } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import HomeGoals from '@/components/goals/HomeGoals.vue'
 import InstallCard from '@/components/InstallCard.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import WeekSummary from '@/components/progress/WeekSummary.vue'
@@ -19,12 +22,14 @@ import TrainingStatus from '@/components/training/TrainingStatus.vue'
 import { useToday } from '@/composables/useToday'
 import { ApiError } from '@/lib/api'
 import { useProfileStore } from '@/stores/profile'
+import { useRemindersStore } from '@/stores/reminders'
 import { useRoutinesStore } from '@/stores/routines'
 import { useTrainingStore } from '@/stores/training'
 
 const profileStore = useProfileStore()
 const routines = useRoutinesStore()
 const training = useTrainingStore()
+const reminders = useRemindersStore()
 const today = useToday()
 const sessions = ref<SessionSummary[] | null>(null)
 const loading = ref(true)
@@ -63,7 +68,10 @@ async function load(force = false) {
     loading.value = false
   }
 }
-onMounted(() => load())
+onMounted(() => {
+  void load()
+  void reminders.loadNotifications().catch(() => {})
+})
 watch(
   () => training.pending.length,
   () => void loadHistory().catch(() => {}),
@@ -71,7 +79,26 @@ watch(
 </script>
 
 <template>
-  <PageHeader :title="greeting" subtitle="Esto es lo que tenés para hoy." />
+  <PageHeader :title="greeting" subtitle="Esto es lo que tenés para hoy.">
+    <template #action>
+      <RouterLink
+        to="/notificaciones"
+        class="relative -mr-2 flex size-12 shrink-0 items-center justify-center rounded-full hover:bg-stone-200 dark:hover:bg-stone-800"
+        :aria-label="
+          reminders.unread ? `Notificaciones, ${reminders.unread} sin leer` : 'Notificaciones'
+        "
+      >
+        <Bell class="size-6" aria-hidden="true" />
+        <span
+          v-if="reminders.unread"
+          class="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold text-white"
+          aria-hidden="true"
+        >
+          {{ reminders.unread > 9 ? '9+' : reminders.unread }}
+        </span>
+      </RouterLink>
+    </template>
+  </PageHeader>
 
   <div
     v-if="error"
@@ -137,7 +164,19 @@ watch(
     :goal="profileStore.profile?.daysPerWeek ?? null"
   />
 
+  <HomeGoals class="mx-5 mb-6" :today="today" />
+
   <section class="mx-5 space-y-3">
+    <RouterLink
+      to="/comidas"
+      class="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200 transition-colors hover:bg-stone-50 dark:bg-stone-900 dark:ring-stone-800 dark:hover:bg-stone-800"
+    >
+      <Utensils class="size-8 shrink-0 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+      <div>
+        <p class="font-semibold">Comidas y agua</p>
+        <p class="text-sm text-stone-500 dark:text-stone-400">Anotalas en unos segundos.</p>
+      </div>
+    </RouterLink>
     <RouterLink
       to="/ejercicios"
       class="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200 transition-colors hover:bg-stone-50 dark:bg-stone-900 dark:ring-stone-800 dark:hover:bg-stone-800"

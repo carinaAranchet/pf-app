@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router'
 const route = useRoute()
 
 const items = [
-  { to: '/', label: 'Inicio', icon: House, match: [] as string[] },
+  { to: '/', label: 'Inicio', icon: House, match: ['/comidas', '/notificaciones'] },
   {
     to: '/entrenar',
     label: 'Entrenar',
@@ -13,13 +13,13 @@ const items = [
     match: ['/entrenar', '/rutinas', '/entrenamiento', '/ejercicios'],
   },
   { to: '/asistente', label: 'IA', icon: Sparkles, match: ['/asistente'] },
-  { to: '/progreso', label: 'Progreso', icon: ChartLine, match: ['/progreso'] },
-  { to: '/perfil', label: 'Perfil', icon: UserRound, match: ['/perfil'] },
+  { to: '/progreso', label: 'Progreso', icon: ChartLine, match: ['/progreso', '/objetivos'] },
+  { to: '/perfil', label: 'Perfil', icon: UserRound, match: ['/perfil', '/recordatorios'] },
 ]
 
 /** Una sección queda activa también en sus subpantallas (por ejemplo, /ejercicios/... → Entrenar). */
 function isActive(item: (typeof items)[number]) {
-  if (item.to === '/') return route.path === '/'
+  if (route.path === item.to) return true
   return item.match.some((p) => route.path === p || route.path.startsWith(`${p}/`))
 }
 </script>

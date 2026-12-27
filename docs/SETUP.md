@@ -43,6 +43,13 @@ pnpm install
      ```
    - Para desarrollo local: `cp .dev.vars.example .dev.vars` y completarlo.
    - **Asistente:** usa Workers AI con el binding `AI`, que no necesita claves ni secretos. El modelo se elige en `AI_MODEL` (`apps/api/wrangler.jsonc`). El plan gratis incluye 10.000 neuronas por día para toda la cuenta, y se renuevan a las 21 h de Argentina.
+   - **Avisos push:** generar la clave una sola vez y cargarla como secreto, desde la raíz del proyecto (en Git Bash):
+
+     ```bash
+     pnpm --silent --filter @pf/api vapid | pnpm --filter @pf/api exec wrangler secret put VAPID_PRIVATE_KEY
+     ```
+
+     Si se cambia, cada dispositivo tiene que volver a activar los avisos. Sin este secreto los recordatorios aparecen solo dentro de la app.
 3. **Web (Pages):** crear el proyecto una vez con `pnpm exec wrangler pages project create pf-app --production-branch=main`.
 4. **R2:** crear dos buckets, `pf-media` (videos del catálogo, desde la Fase 2) y `pf-backups`. En _R2 → Manage API tokens_, crear un token con permiso _Object Read & Write_ limitado a `pf-backups`.
    - En `pf-backups`, agregar una regla de ciclo de vida que borre los objetos de más de 30 días.

@@ -4,17 +4,27 @@ import {
   formatPlan,
   hasRequiredEquipment,
   EQUIPMENT_LABELS,
+  formatDays,
+  goalInputSchema,
+  goalUnit,
+  MEAL_TYPE_LABELS,
+  mealInputSchema,
+  reminderInputSchema,
   ROUTINE_BLOCKS,
   routineItemInputSchema,
   type AssistantActionKind,
   type CreateRoutineInput,
   type Equipment,
+  type GoalInput,
+  type MealInput,
+  type ReminderInput,
   type ExerciseSummary,
   type RoutineBlock,
   type RoutineDetail,
   type RoutineItemInput,
   type UpdateRoutineInput,
 } from '@pf/shared'
+import type { z } from 'zod'
 import { ToolError } from './agent'
 
 /**
@@ -25,7 +35,12 @@ export interface Draft {
   kind: AssistantActionKind
   title: string
   changes: string[]
-  payload: CreateRoutineInput | { routineId: string; input: UpdateRoutineInput }
+  payload:
+    | CreateRoutineInput
+    | { routineId: string; input: UpdateRoutineInput }
+    | GoalInput
+    | MealInput
+    | ReminderInput
 }
 
 export interface ProposalContext {
@@ -33,6 +48,8 @@ export interface ProposalContext {
   equipment: readonly Equipment[]
   /** Ejercicios con dolor alto la última vez: no se les sube la carga (RN-011). */
   painful: ReadonlySet<string>
+  /** Día local del usuario, "AAAA-MM-DD". */
+  today: string
 }
 
 type Args = Record<string, unknown>
@@ -113,12 +130,13 @@ function toItem(exercise: { id: string; name: string }, plan: Plan): RoutineItem
   return parsed.data
 }
 
-function checkRoutine(input: unknown): CreateRoutineInput {
-  const parsed = createRoutineSchema.safeParse(input)
+function check<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {
+  const parsed = schema.safeParse(input)
   if (parsed.success) return parsed.data
   const issue = parsed.error.issues[0]!
   throw new ToolError(`${issue.path.join('.')}: ${issue.message}`)
 }
+const checkRoutine = (input: unknown) => check(createRoutineSchema, input)
 
 /** Rutina nueva completa (RF-045). */
 export function draftRoutine(ctx: ProposalContext, args: Args): Draft {
@@ -207,5 +225,78 @@ export function draftChanges(ctx: ProposalContext, routine: RoutineDetail, args:
     title: `Cambiar la rutina “${routine.name}”`,
     changes,
     payload: { routineId: routine.id, input: { ...input, baseVersion: routine.currentVersion } },
+  }
+}
+
+const shortDate = (day: string) => day.split('-').reverse().join('/')
+
+/** Objetivo o hábito. Los de peso y medidas no: necesitan datos que el modelo no recibe (RN-012). */
+export function draftGoal(ctx: ProposalContext, args: Args): Draft {
+  const metric = text(args.metric)
+  // Una meta manual en kilos salteaba los límites de los objetivos de peso.
+  const inKilos =
+    metric === 'manual' && /^(kg|kgs|kilos?|kilogramos?|libras?|lbs?)$/i.test(text(args.unit))
+  if (metric === 'measurement' || inKilos) {
+    throw new ToolError(
+      'Los objetivos de peso o medidas se cargan a mano en la pantalla Objetivos.',
+    )
+  }
+  const exercise = metric === 'exercise_weight' ? usableExercise(ctx, text(args.exercise)) : null
+  const input = check(goalInputSchema, {
+    title: text(args.title),
+    category: { habit: 'habito', sessions: 'habito', exercise_weight: 'fuerza' }[metric] ?? 'otro',
+    metric,
+    unit: metric === 'manual' ? text(args.unit) : null,
+    exerciseId: exercise?.id ?? null,
+    measurement: null,
+    startValue: metric === 'habit' || metric === 'sessions' ? 0 : (number(args.start) ?? 0),
+    targetValue: number(args.target) ?? 0,
+    startDate: ctx.today,
+    targetDate: text(args.targetDate) || null,
+    milestones: [],
+  })
+  const from = input.startValue ? ` (desde ${input.startValue})` : ''
+  return {
+    kind: 'create_goal',
+    title: `Crear el objetivo “${input.title}”`,
+    changes: [
+      `Meta: ${input.targetValue} ${goalUnit(input)}${from}`,
+      ...(exercise ? [`Ejercicio: ${exercise.name}`] : []),
+      ...(input.targetDate ? [`Hasta el ${shortDate(input.targetDate)}`] : []),
+    ],
+    payload: input,
+  }
+}
+
+export function draftMeal(ctx: ProposalContext, args: Args): Draft {
+  const input = check(mealInputSchema, {
+    date: text(args.date) || ctx.today,
+    type: text(args.type),
+    description: text(args.description),
+  })
+  if (input.date > ctx.today) throw new ToolError('No se pueden anotar comidas futuras.')
+  const when = input.date === ctx.today ? 'hoy' : `del ${shortDate(input.date)}`
+  return {
+    kind: 'log_meal',
+    title: `Anotar ${MEAL_TYPE_LABELS[input.type].toLowerCase()} ${when}`,
+    changes: [input.description],
+    payload: input,
+  }
+}
+
+export function draftReminder(args: Args): Draft {
+  const days = Array.isArray(args.days) ? args.days.map((d) => number(d)) : args.days
+  const input = check(reminderInputSchema, {
+    type: text(args.type),
+    title: text(args.title),
+    time: text(args.time).padStart(5, '0'),
+    days,
+    enabled: true,
+  })
+  return {
+    kind: 'create_reminder',
+    title: `Crear el recordatorio “${input.title}”`,
+    changes: [`${formatDays(input.days)} a las ${input.time}`],
+    payload: input,
   }
 }

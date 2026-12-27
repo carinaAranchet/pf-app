@@ -39,6 +39,15 @@ export function requireDate(value: string | undefined): string {
   return value
 }
 
+/** Diferencia con UTC en minutos (Argentina: -180). */
+export function requireOffset(value: string | undefined): number {
+  const offset = Number(value)
+  if (!value || !Number.isInteger(offset) || Math.abs(offset) > 840) {
+    throw new HTTPException(400, { message: 'utcOffset inválido.' })
+  }
+  return offset
+}
+
 /** Drizzle normalmente parsea los arrays de enums; esto cubre el caso en que lleguen como texto. */
 export function asArray<T extends string>(value: T[] | string | null | undefined): T[] {
   if (Array.isArray(value)) return value
