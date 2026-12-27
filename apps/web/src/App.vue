@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BottomNav from '@/components/BottomNav.vue'
+import { refreshPush } from '@/lib/push'
 import { useAuthStore } from '@/stores/auth'
 import { useTrainingStore } from '@/stores/training'
 
@@ -19,6 +20,11 @@ const sync = () => {
   if (auth.isAuthenticated && document.visibilityState === 'visible') void training.sync()
 }
 watch(() => auth.isAuthenticated, sync, { immediate: true })
+watch(
+  () => auth.isAuthenticated,
+  (signedIn) => signedIn && void refreshPush().catch(() => {}),
+  { immediate: true },
+)
 // Al tocar una notificación con la app abierta (ver public/push-sw.js).
 const onWorkerMessage = ({ data }: MessageEvent) => {
   if (data?.type === 'navigate') void router.push(data.url)

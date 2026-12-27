@@ -3,6 +3,7 @@ import { Bell, ChevronRight } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorRetry from '@/components/ErrorRetry.vue'
+import PushCard from '@/components/reminders/PushCard.vue'
 import SubPageHeader from '@/components/SubPageHeader.vue'
 import { useAction } from '@/composables/useAction'
 import { useRemindersStore } from '@/stores/reminders'
@@ -17,7 +18,10 @@ async function load() {
   fresh.value = new Set(store.notifications!.filter((n) => !n.readAt).map((n) => n.id))
   if (fresh.value.size) void store.markRead().catch(() => {})
 }
-onMounted(load)
+onMounted(() => {
+  void load()
+  if (!store.data) void store.load().catch(() => {})
+})
 
 const items = computed(() =>
   (store.notifications ?? []).map((n) => ({
@@ -38,6 +42,7 @@ const items = computed(() =>
 <template>
   <SubPageHeader title="Notificaciones" />
   <div class="flex flex-col gap-4 px-5 pb-8">
+    <PushCard v-if="store.data?.pushKey" :push-key="store.data.pushKey" only-pending />
     <ErrorRetry v-if="error && !store.notifications" :message="error" @retry="load" />
     <div
       v-else-if="!store.notifications"

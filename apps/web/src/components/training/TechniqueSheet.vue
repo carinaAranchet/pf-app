@@ -35,6 +35,9 @@ onMounted(load)
     />
     <div v-else class="flex flex-col gap-5">
       <ExerciseMedia :media-key="detail.mediaKey" :name="detail.name" />
+      <p v-if="detail.mediaCredit" class="-mt-3 text-xs text-stone-600 dark:text-stone-400">
+        {{ detail.mediaCredit }}
+      </p>
       <ol class="list-decimal space-y-2 pl-5">
         <li v-for="(step, i) in detail.instructions" :key="i">{{ step }}</li>
       </ol>

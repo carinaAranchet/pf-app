@@ -14,8 +14,7 @@ import type {
  * profesional (kinesiólogo/a o profesor/a de educación física) antes de usar la app con usuarios
  * reales. Las contraindicaciones son deliberadamente conservadoras.
  *
- * Sin material audiovisual por ahora (mediaKey null): se agregará contenido propio o con licencia
- * (RN-006) y se subirá a R2.
+ * Las imágenes y videos están en apps/web/public/media, con el slug como nombre (RN-006).
  */
 export interface SeedExercise {
   slug: string

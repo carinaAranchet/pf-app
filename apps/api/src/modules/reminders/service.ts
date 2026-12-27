@@ -9,12 +9,14 @@ import {
   zonedTime,
   type AppNotification,
   type PushSubscriptionInput,
+  type PushTestResult,
   type ReminderInput,
   type ReminderSettings,
   type RemindersResponse,
 } from '@pf/shared'
 import { HTTPException } from 'hono/http-exception'
 import { toIso } from '../../lib/dates'
+import type { Bindings } from '../../env'
 import { isPushEndpoint, publicKeyOf, sendPush, vapidHeader } from '../../lib/web-push'
 import * as repo from './repo'
 
@@ -114,6 +116,34 @@ export async function subscribe(db: Db, userId: string, input: PushSubscriptionI
   await repo.saveSubscription(db, userId, input)
 }
 export const unsubscribe = repo.deleteSubscription
+
+/** Los servicios push piden un contacto: se usa la dirección pública de la app. */
+export function vapidFrom(env: Pick<Bindings, 'ALLOWED_ORIGINS' | 'VAPID_PRIVATE_KEY'>) {
+  const subject = env.ALLOWED_ORIGINS.split(',')
+    .map((o) => o.trim())
+    .find((o) => o.startsWith('https://'))
+  return env.VAPID_PRIVATE_KEY && subject ? { privateKey: env.VAPID_PRIVATE_KEY, subject } : null
+}
+
+/** Manda un aviso de prueba a uno de los dispositivos del usuario y cuenta cómo salió. */
+export async function sendTest(
+  db: Db,
+  userId: string,
+  endpoint: string,
+  vapid: ReturnType<typeof vapidFrom>,
+): Promise<PushTestResult> {
+  const device = (await repo.listSubscriptions(db, [userId])).find((d) => d.endpoint === endpoint)
+  if (!device) return 'gone'
+  if (!vapid) return 'error'
+  const message = { title: 'Aviso de prueba', body: 'Así te van a llegar los recordatorios.' }
+  const result = await sendPush(
+    { endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
+    JSON.stringify({ ...message, url: '/recordatorios' }),
+    await vapidHeader(endpoint, vapid.privateKey, vapid.subject),
+  )
+  if (result === 'gone') await repo.forgetSubscriptions(db, [endpoint])
+  return result
+}
 
 /**
  * Tarea del cron: registra los avisos que vencieron y los manda a los dispositivos. Primero se

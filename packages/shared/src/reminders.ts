@@ -100,6 +100,8 @@ export const pushSubscriptionSchema = z.object({
     auth: z.string().regex(/^[\w-]{22}(==)?$/),
   }),
 })
+/** 'gone': el dispositivo ya no está registrado. 'error': el servicio de avisos lo rechazó. */
+export type PushTestResult = 'ok' | 'gone' | 'error'
 export type PushSubscriptionInput = z.infer<typeof pushSubscriptionSchema>
 
 /** El período puede cruzar la medianoche: de 22:00 a 08:00. */

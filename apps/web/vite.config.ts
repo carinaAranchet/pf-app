@@ -29,7 +29,15 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
         // Notificaciones push.
         importScripts: ['/push-sw.js'],
-        globIgnores: ['push-sw.js'],
+        globIgnores: ['push-sw.js', 'media/**'],
+        // Las imágenes de los ejercicios no se bajan todas juntas: quedan guardadas al verlas.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/media/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'media', expiration: { maxEntries: 80 } },
+          },
+        ],
       },
       devOptions: { enabled: false },
     }),

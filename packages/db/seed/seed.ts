@@ -4,6 +4,7 @@
  */
 import postgres from 'postgres'
 import { SEED_EXERCISES } from './exercises.ts'
+import { listMedia } from './media.ts'
 import { validateSeed } from './validate.ts'
 
 try {
@@ -12,7 +13,8 @@ try {
   // sin .env: se usa el entorno
 }
 
-const problems = validateSeed(SEED_EXERCISES)
+const { media, problems: mediaProblems } = listMedia()
+const problems = [...validateSeed(SEED_EXERCISES), ...mediaProblems]
 if (problems.length > 0) {
   console.error('✖ El catálogo tiene errores:')
   for (const p of problems) console.error(`  - ${p}`)
@@ -38,7 +40,8 @@ try {
       const [row] = await tx<{ id: string }[]>`
         insert into public.exercises (
           slug, name, description, primary_muscle, secondary_muscles, equipment,
-          difficulty, modality, instructions, common_mistakes, precautions
+          difficulty, modality, instructions, common_mistakes, precautions,
+          media_key, media_credit
         ) values (
           ${e.slug}, ${e.name}, ${e.description}, ${e.primaryMuscle},
           ${pgArray(e.secondaryMuscles)}::muscle_group[],
@@ -46,7 +49,8 @@ try {
           ${e.difficulty}, ${e.modality},
           ${pgArray(e.instructions)}::text[],
           ${pgArray(e.commonMistakes)}::text[],
-          ${pgArray(e.precautions)}::text[]
+          ${pgArray(e.precautions)}::text[],
+          ${media.get(e.slug)?.key ?? null}, ${media.get(e.slug)?.credit ?? null}
         )
         on conflict (slug) do update set
           name = excluded.name,
@@ -59,6 +63,8 @@ try {
           instructions = excluded.instructions,
           common_mistakes = excluded.common_mistakes,
           precautions = excluded.precautions,
+          media_key = excluded.media_key,
+          media_credit = excluded.media_credit,
           is_published = true
         returning id
       `

@@ -48,6 +48,14 @@ export const reminderRoutes = new Hono<AppEnv>()
     return c.body(null, 204)
   })
 
+  .post('/push/test', async (c) => {
+    const { endpoint } = await parseJson(c, pushSubscriptionSchema.pick({ endpoint: true }))
+    const vapid = service.vapidFrom(c.env)
+    return c.json({
+      result: await service.sendTest(c.get('db'), c.get('user').id, endpoint, vapid),
+    })
+  })
+
   .delete('/push/subscription', async (c) => {
     const { endpoint } = await parseJson(c, pushSubscriptionSchema.pick({ endpoint: true }))
     await service.unsubscribe(c.get('db'), c.get('user').id, endpoint)

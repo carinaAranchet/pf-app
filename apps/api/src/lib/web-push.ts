@@ -140,6 +140,8 @@ export async function sendPush(
         'Content-Type': 'application/octet-stream',
         // Pasada una hora, un recordatorio ya no sirve.
         TTL: '3600',
+        // Con prioridad normal, Android los demora mientras la pantalla está apagada.
+        Urgency: 'high',
       },
       body: await encrypt(message, subscription.keys),
       signal: AbortSignal.timeout(10_000),

@@ -1,4 +1,4 @@
-import type { PushSubscriptionInput } from '@pf/shared'
+import type { PushSubscriptionInput, PushTestResult } from '@pf/shared'
 import { api, ApiError } from './api'
 import { isAppleMobile, isInstalled } from './install'
 
@@ -24,6 +24,35 @@ const toBase64Url = (key: ArrayBuffer | null) =>
     .replace(/\//g, '_')
     .replace(/=+$/, '')
 
+function register(subscription: PushSubscription) {
+  const input = {
+    endpoint: subscription.endpoint,
+    keys: {
+      p256dh: toBase64Url(subscription.getKey('p256dh')),
+      auth: toBase64Url(subscription.getKey('auth')),
+    },
+  } satisfies PushSubscriptionInput
+  return api<void>('/v1/push/subscription', { method: 'PUT', body: JSON.stringify(input) })
+}
+
+/** Al abrir la app: vuelve a registrar el dispositivo, por si el servidor lo olvidó. */
+export async function refreshPush(): Promise<void> {
+  if ((await pushState()) !== 'on') return
+  const subscription = await currentSubscription()
+  if (subscription) await register(subscription)
+}
+
+export async function testPush(): Promise<PushTestResult> {
+  const subscription = await currentSubscription()
+  if (!subscription) return 'gone'
+  const { endpoint } = subscription
+  const res = await api<{ result: PushTestResult }>('/v1/push/test', {
+    method: 'POST',
+    body: JSON.stringify({ endpoint }),
+  })
+  return res.result
+}
+
 /** Pide permiso y registra el dispositivo. Hay que llamarla desde un toque del usuario. */
 export async function enablePush(key: string): Promise<PushState> {
   if ((await Notification.requestPermission()) !== 'granted') return pushState()
@@ -41,15 +70,8 @@ export async function enablePush(key: string): Promise<PushState> {
         'Este dispositivo no pudo activar los avisos. Probá de nuevo más tarde.',
       )
     })
-  const input = {
-    endpoint: subscription.endpoint,
-    keys: {
-      p256dh: toBase64Url(subscription.getKey('p256dh')),
-      auth: toBase64Url(subscription.getKey('auth')),
-    },
-  } satisfies PushSubscriptionInput
   try {
-    await api<void>('/v1/push/subscription', { method: 'PUT', body: JSON.stringify(input) })
+    await register(subscription)
   } catch (e) {
     await subscription.unsubscribe()
     throw e

@@ -7,8 +7,10 @@ const props = withDefaults(
   { compact: false },
 )
 
-const base = import.meta.env.VITE_MEDIA_BASE_URL?.replace(/\/$/, '')
-const src = computed(() => (base && props.mediaKey ? `${base}/${props.mediaKey}` : null))
+/** Los archivos están en public/media (ver su LEEME.md). */
+const src = computed(() => (props.mediaKey ? `/media/${props.mediaKey}` : null))
+/** Ilustración con la posición inicial a la izquierda y la final a la derecha. */
+const isSteps = computed(() => !!props.mediaKey?.includes('.pasos.'))
 const isVideo = computed(() => !!src.value && /\.(mp4|webm)$/i.test(src.value))
 const reducedMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -35,13 +37,20 @@ const reducedMotion =
     <img
       v-else-if="src && !isVideo"
       :src="src"
-      :alt="compact ? '' : `Demostración: ${name}`"
+      :alt="compact ? '' : isSteps ? `Posición inicial y final: ${name}` : `Demostración: ${name}`"
       loading="lazy"
-      class="size-full object-cover"
+      class="size-full"
+      :class="
+        compact
+          ? isSteps
+            ? 'object-cover object-right'
+            : 'object-cover'
+          : 'bg-white object-contain'
+      "
     />
     <div v-else class="flex flex-col items-center gap-1 text-brand-600/70 dark:text-brand-300/70">
       <Dumbbell :class="compact ? 'size-7' : 'size-12'" aria-hidden="true" />
-      <span v-if="!compact" class="text-sm font-medium">Video próximamente</span>
+      <span v-if="!compact" class="text-sm font-medium">Imagen próximamente</span>
     </div>
   </div>
 </template>
