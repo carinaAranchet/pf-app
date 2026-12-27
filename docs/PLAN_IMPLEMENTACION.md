@@ -132,7 +132,7 @@ Cada fase termina **desplegada** y usable en el celular.
 >   - Es idempotente por `slug` y corre en cada despliegue después de las migraciones.
 >   - La API calcula los conflictos en cada respuesta, a partir de las restricciones del usuario.
 > - **Pendiente:**
->   - Sumar imágenes o videos propios de los 23 ejercicios que no tienen (13 usan ilustraciones de Everkinetic). Se copian en `apps/web/public/media`, sin R2: ver su `LEEME.md`.
+>   - Los 36 ejercicios tienen material: 13 ilustraciones de Everkinetic, 6 videos de Goulart (wger) y 17 animaciones propias. Una persona del área tiene que revisar que muestren bien la técnica. Para reemplazarlos, ver `apps/web/public/media/LEEME.md`.
 >   - Que un profesional revise los textos y las contraindicaciones de los 36 ejercicios.
 
 ### Fase 3 — Rutinas (2 semanas)
